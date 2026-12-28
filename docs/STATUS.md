@@ -1,5 +1,9 @@
 # Точка продолжения
 
+## 2026-12-28 · Сервер приглашений 0.5.0
+
+Локально добавлены страница установки, привязка сертификата 0.4.6 и одноразовые приглашения с отзывом. npm run check, npm test (26/26), npm run build (dry-run), check-workspace.ps1 и git diff --check PASS. Без развёртывания. Следующий шаг — подключить Android и проверить открытие на подписанной сборке.
+
 ## 2026-12-28 · 0.4.6 опубликована
 
 [GitHub Release v0.4.6](https://github.com/jeezab/ritela/releases/tag/v0.4.6) — latest, code 4006. Master и аннотированный тег отправлены вместе. [Release APK](https://github.com/jeezab/ritela/actions/runs/52304548217), Android и Relay прошли. Скачанный APK проверен apksigner и scripts/release.py prepare. Сертификат совпадает с опубликованной 0.4.5. SHA-256 совпадает с файлом .sha256 и GitHub — 5e928a94341cf2ae21294c809f0df1b3040a006c1a3b01e4c036790d87486dbb.

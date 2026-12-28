@@ -52,7 +52,7 @@ const fetchPath = (c: Client) => `/v1/devices/${c.handle}/packets`;
 beforeAll(async () => { await applyD1Migrations(bindings.DB, bindings.TEST_MIGRATIONS); });
 beforeEach(async () => {
   for (const table of ["packets", "packet_tombstones", "baseline_reservations", "routes", "author_transitions", "author_fences",
-    "request_nonces", "daily_usage", "relay_devices", "activation_tokens", "mutation_guards", "pairing_replies"])
+    "request_nonces", "daily_usage", "relay_devices", "activation_tokens", "mutation_guards", "pairing_replies", "invite_links"])
     await bindings.DB.prepare(`DELETE FROM ${table}`).run();
   await bindings.DB.prepare("UPDATE relay_state SET bytes=0,packets=0,tombstones=0,nonces=0," +
     "reserved_bytes=0,reserved_count=0,recovery_epoch=? WHERE id=1")
@@ -383,6 +383,41 @@ describe("closed pilot relay on local workerd/D1", () => {
     expect((await worker.fetch(await request(a, "GET", fetchPath(a)), changed)).status).toBe(503);
     await bindings.DB.prepare("UPDATE relay_state SET recovery_epoch=?").bind(changed.RECOVERY_EPOCH).run();
     expect((await worker.fetch(await request(a, "GET", fetchPath(a)), changed)).status).toBe(401);
+  });
+
+  it("serves a generic page without claiming links and supports revocation", async () => {
+    const a=await enroll(), b=await enroll();
+    const slot=random(), path="/v1/links/"+slot;
+    const payload=random();
+    expect((await call(a,"POST",path,{action:"create",payload})).status).toBe(200);
+    const page=await worker.fetch(new Request("https://local/invite#"+slot),bindings);
+    expect(page.status).toBe(200);
+    expect(page.headers.get("Referrer-Policy")).toBe("no-referrer");
+    const html=await page.text();
+    expect(html).not.toContain(slot);
+    expect(html).not.toContain(payload);
+    expect((await worker.fetch(new Request("https://local/.well-known/assetlinks.json"),bindings)).status).toBe(200);
+    expect((await call(b,"POST",path,{action:"cancel"})).status).not.toBe(200);
+    expect((await call(a,"POST",path,{action:"cancel"})).status).toBe(200);
+    expect((await call(b,"POST",path,{action:"join",payload:random()})).status).not.toBe(200);
+  });
+
+  it("requires both devices and allows only one guest", async () => {
+    const a=await enroll(), b=await enroll(), c=await enroll();
+    const path="/v1/links/"+random();
+    const state=async (device: typeof a) => (await (await call(device,"GET",path)).json() as any).state;
+    expect((await call(a,"POST",path,{action:"create",payload:random()})).status).toBe(200);
+    expect(await state(a)).toBe("waiting");
+    expect(await state(b)).toBe("closed");
+    expect((await call(b,"POST",path,{action:"join",payload:random()})).status).toBe(200);
+    expect((await call(c,"POST",path,{action:"join",payload:random()})).status).not.toBe(200);
+    expect((await call(b,"POST",path,{action:"confirm",payload:random()})).status).toBe(200);
+    expect(await state(a)).toBe("compare");
+    expect((await call(a,"POST",path,{action:"confirm",payload:random()})).status).toBe(200);
+    expect(await state(b)).toBe("connected");
+    expect(await state(c)).toBe("closed");
+    await bindings.DB.prepare("UPDATE invite_links SET expires=0").run();
+    expect(await state(a)).toBe("closed");
   });
 
   it("stores one pairing reply until it expires", async () => {

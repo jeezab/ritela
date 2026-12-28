@@ -2,6 +2,7 @@ import { ApiError, Auth, Env, authenticate, hex, jsonBody, readBounded, requireA
 import { initializeAuthority, transferAuthority } from "./authorities";
 import { cleanup } from "./cleanup";
 import { acknowledge, cancelPacket, fetchPackets, upload } from "./packets";
+import { invitation, publicInvite } from "./links";
 import { publishPairing, readPairing } from "./pairing";
 import { createRoute, reserveBaseline, revokeDevice, revokeRoute } from "./routes";
 
@@ -67,6 +68,10 @@ async function register(auth: Auth) {
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     try {
+      if (request.method === "GET") {
+        const page = publicInvite(new URL(request.url), !request.headers.get("Accept-Language")?.startsWith("ru"));
+        if (page) return page;
+      }
       requireApi(env.CAPABILITY_PEPPER?.length >= 32 && env.RECOVERY_EPOCH?.length >= 16 && env.RATE_LIMITER, 503, "NOT_CONFIGURED");
       requireApi((await env.RATE_LIMITER.limit({key: "edge:" + await sha(request.headers.get("CF-Connecting-IP") ?? "local")})).success,
         429, "RATE_LIMIT");
@@ -91,6 +96,7 @@ export default {
       let result: unknown;
       const parts = path.split("/").slice(1);
       if (enrolling) result = await register(auth);
+      else if (parts.length === 3 && parts[0] === "v1" && parts[1] === "links") result = await invitation(auth,parts[2],request.method);
       else if (path === "/v1/pairing" && request.method === "POST") result = await publishPairing(auth);
       else if (parts[0] === "v1" && parts[1] === "pairing" && parts.length === 3 && hex(parts[2]) &&
         request.method === "GET") result = await readPairing(auth, parts[2]);

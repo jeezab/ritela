@@ -1,5 +1,8 @@
 # Карта проекта
 
+0.5.0. relay/src/links.ts и relay/migrations/0003_links.sql обслуживают страницу
+установки, Android App Links и приглашения с подтверждением обоими устройствами.
+
 2026-12-28. Поле PartnerConversation → PartnerScreen → PartnerRepository.prepareText
 отправляет только введённый текст через PartnerCodec.chatBody. Выбор записей
 остаётся в PartnerSendDialog → confirmData. Мастер приглашения PartnerSetup
