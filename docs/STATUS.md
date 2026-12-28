@@ -1,5 +1,11 @@
 # Точка продолжения
 
+## 2026-12-28 · Кандидат 0.5.0 (5000), только локально
+
+Собраны debug и unsigned release. Последняя публикация 0.4.6. Полный прогон 383/383, затем после уточнения сброса истории повторно проверен изменённый тест PartnerMessenger. Итоговые formatKotlin, checkKotlin, assembleDebug, verify-apk, assembleRelease, lintDebug и lintRelease прошли. В манифесте APK проверены версия и /invite с autoVerify. Worker check, 26 тестов и dry-run, release.py check --tag v0.5.0, 8 тестов release.py, check-health-content, check-workspace, git diff --check прошли.
+
+Далее по [TESTING](TESTING.md#проверка-050) проверить согласованный сервер с D1 0003, подписанное обновление 0.4.6, открытие из мессенджеров, потерю сети, фон и TalkBack на двух физических устройствах. ADB пуст, SDK без эмулятора. Новые ссылки до обновления сервера не работают. Рабочий сервер не менялся, тега и публикации нет. На C мало места, временные файлы последнего прогона направлены на D. Пользовательская docs/ui/ не добавлялась.
+
 ## 2026-12-28 · Повторное согласие при выборе полей
 
 Изменение состава полей внутри открытого окна сбрасывает расширение истории и разрешение на текущий цикл. Подтверждение ждёт нового предпросмотра. Проверены formatKotlin, checkKotlin, assembleDebug, verify-apk, lintDebug, assembleRelease и PartnerMessengerTest.selectionRequiresConfirmationAndCancellationDoesNotPrepare с переходом «Вся история» → добавление прогнозов → «С сегодняшнего дня». Далее зафиксировать итоговый отчёт release lint и локальный кандидат.
