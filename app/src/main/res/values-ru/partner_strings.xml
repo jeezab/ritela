@@ -6,7 +6,7 @@
     <string name="partner_empty">Добавьте партнёра и сравните коды проверки на двух телефонах.</string>
 
     <string name="partner_error">Не удалось выполнить действие. Проверьте файл, подтверждённый контакт, устройство и доступ. Данные не заменены без вашего согласия.</string>
-    <string name="partner_invite">Моё приглашение</string>
+    <string name="partner_invite">Создать файл приглашения</string>
     <string name="partner_import">Открыть файл Ritela</string>
     <string name="partner_receive">Получить по Bluetooth</string>
     <string name="partner_group">Общий профиль</string>

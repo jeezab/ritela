@@ -74,6 +74,7 @@ class RelayRuntimeTest {
     private inner class Server : RelayHttpExchange {
         val transcript = JSONArray()
         val keys = mutableMapOf<String, String>()
+        val mailbox = mutableMapOf<String, String>()
         val routes = mutableMapOf<String, Route>()
         val authorities = mutableMapOf<String, String>()
         val reservations = mutableMapOf<String, String>()
@@ -149,6 +150,15 @@ class RelayRuntimeTest {
                     keys[handle] = publicKey
                     JSONObject().put("handle", handle)
                 }
+
+                path == "/v1/pairing" -> {
+                    mailbox[body!!.getString("slot")] = body.getString("invitation")
+                    JSONObject()
+                }
+
+                path.startsWith(
+                    "/v1/pairing/"
+                ) -> JSONObject().put("invitation", mailbox[path.substringAfterLast('/')])
 
                 path.endsWith("/initialize") -> {
                     assertEquals("/v1/authorities/$handle/initialize", path)
@@ -463,6 +473,66 @@ class RelayRuntimeTest {
                     assertEquals("hello", body.getString("note"))
                     assertFalse(packet.body.contains("PRIVATE_FIXTURE"))
                 }
+            }
+        }
+    }
+
+    @Test fun sealedLinkNeedsTwoConfirmationsAndCreatesWorkingChat() = runBlocking {
+        val server = Server()
+        Phone(server).use { a ->
+            Phone(server).use { b ->
+                a.activate()
+                b.activate()
+                val origin = "https://relay.example"
+                val link = app.ritela.data.InviteLink.create()
+                val url = link.url(origin)
+                assertEquals(null, app.ritela.data.InviteLink.parse(origin, url + "?x"))
+                assertEquals(
+                    null,
+                    app.ritela.data.InviteLink.parse(
+                        origin,
+                        url.replace(
+                            origin,
+                            origin + ".evil"
+                        )
+                    )
+                )
+                val guest = requireNotNull(app.ritela.data.InviteLink.parse(origin, url))
+                assertEquals(
+                    link.slot,
+                    app.ritela.data.InviteLink.restore(a.local, link.wrap(a.local)).slot
+                )
+                val payload = link.offer(a.partner, "A")
+                val first = guest.inspect(b.partner, payload)
+                assertTrue(
+                    runCatching {
+                        app.ritela.data.InviteLink.create().inspect(b.partner, payload)
+                    }.isFailure
+                )
+                val second = link.inspect(a.partner, guest.offer(b.partner, "B"))
+                assertEquals(b.partner.verificationCode(first), a.partner.verificationCode(second))
+                assertTrue(runCatching { b.partner.completeLink(guest, first) }.isFailure)
+                assertTrue(runCatching { a.partner.pair(second) }.isFailure)
+                assertTrue(a.partner.snapshot().contacts.isEmpty())
+                val confirmedA = guest.inspect(b.partner, link.offer(a.partner, "A", second))
+                val confirmedB = link.inspect(a.partner, guest.offer(b.partner, "B", first))
+                a.partner.completeLink(link, confirmedB)
+                b.partner.completeLink(guest, confirmedA)
+                suspend fun connect(phone: Phone) {
+                    RelayConnections(phone.db, phone.partner, phone.runtime, origin, {
+                        true
+                    }).maintain()
+                }
+                connect(a)
+                connect(b)
+                connect(a)
+                assertTrue(a.runtime.linked(b.local.identityId, b.local.deviceId))
+                assertTrue(b.runtime.linked(a.local.identityId, a.local.deviceId))
+                val message = a.partner.prepareText(b.local.identityId, b.local.deviceId, "hello")
+                a.runtime.runOnce()
+                b.runtime.runOnce()
+                a.runtime.runOnce()
+                assertTrue(a.partner.retry(message.id).delivered)
             }
         }
     }

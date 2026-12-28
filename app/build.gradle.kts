@@ -30,7 +30,11 @@ require(signingValues.all { it.isNullOrBlank() } || signingValues.all { !it.isNu
 android {
     val relayOrigin = providers.gradleProperty("ritela.relayOrigin").orElse("").get()
     require(relayOrigin.isEmpty() || relayOrigin.matches(Regex("https://[a-z0-9.-]+")))
-    defaultConfig { buildConfigField("String", "RELAY_ORIGIN", "\"$relayOrigin\"") }
+    defaultConfig {
+        manifestPlaceholders["ritelaRelayHost"] =
+            relayOrigin.removePrefix("https://").ifEmpty { "disabled.invalid" }
+        buildConfigField("String", "RELAY_ORIGIN", "\"$relayOrigin\"")
+    }
     buildFeatures { buildConfig = true }
     namespace = "app.ritela"
     compileSdk = 37

@@ -252,11 +252,14 @@ class PartnerRepository(
     }
     suspend fun snapshot(): PartnerDirectory =
         dao.snapshot()?.let { PartnerCodec.directory(it.json) } ?: PartnerDirectory()
-    private suspend fun mutate(change: (PartnerDirectory) -> PartnerDirectory) = mutex.withLock {
+    private suspend fun mutate(
+        afterSave: suspend () -> Unit = {},
+        change: (PartnerDirectory) -> PartnerDirectory
+    ) = mutex.withLock {
         database.withTransaction {
             dao.save(PartnerDirectoryRow(json = PartnerCodec.directory(change(snapshot()))))
             syncMessages.pending()
-            Unit
+            afterSave()
         }
     }
     suspend fun invitation(name: String, target: PairInvitation? = null): String {
@@ -322,6 +325,22 @@ class PartnerRepository(
 
     /** Only explicit local consent creates trust; a signed full-context receipt proves peer consent. */
     suspend fun pair(invitation: PairInvitation) {
+        require(!JSONObject(JSONObject(invitation.signedInvitation).getString("body")).has("link"))
+        commitPair(invitation, true)
+    }
+
+    internal suspend fun completeLink(link: InviteLink, invitation: PairInvitation) {
+        require(
+            JSONObject(
+                JSONObject(invitation.signedInvitation).getString("body")
+            ).getString("link") ==
+                link.slot
+        )
+        require(invitation.confirmation == pairingContext(identity(), invitation))
+        commitPair(invitation, false)
+    }
+
+    private suspend fun commitPair(invitation: PairInvitation, sendReply: Boolean) {
         require(invitation == inspectInvitation(invitation.signedInvitation))
         require(invitation.version == 2)
         require(PartnerCrypto.id(invitation.key) == invitation.identity)
@@ -336,7 +355,13 @@ class PartnerRepository(
         val nonce = keys.nonce
         val context = pairingContext(keys, invitation)
         require(invitation.confirmation == null || invitation.confirmation == context)
-        mutate { directory ->
+        mutate(afterSave = {
+            if (!sendReply) {
+                val offer = JSONObject(requireNotNull(invitation.relayOffer))
+                require(!offer.has("setup"))
+                requireNotNull(relayPairing).invoke(invitation)
+            }
+        }) { directory ->
             require(
                 directory.identities.size < 64 ||
                     directory.identities.any { it.id == invitation.identity }
@@ -357,6 +382,7 @@ class PartnerRepository(
                 )
             )
         }
+        if (!sendReply) return
         relayPairing?.invoke(invitation)
         runCatching {
             val reply = invitation(shownName.ifBlank { invitation.name }, invitation)
@@ -376,7 +402,11 @@ class PartnerRepository(
         if (parsed.confirmation == null) return
         val known = snapshot().identities.firstOrNull { it.id == parsed.identity }
             ?.devices?.firstOrNull { it.id == parsed.device.id && it.enabled }
-        if (known?.mutualConfirmed == true) return
+        if (known == null || known.mutualConfirmed ||
+            known.verificationContext != parsed.confirmation
+        ) {
+            return
+        }
         pair(parsed)
     }
 

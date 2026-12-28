@@ -11,4 +11,21 @@
     <string name="share_request">Request access to send updates</string>
     <string name="share_legacy">Update both devices to resume sharing.</string>
     <string name="share_review">Updates paused. Review the fields and dates in Share data.</string>
+    <string name="link_invite">Invite by link</string>
+    <string name="link_join">Connect</string>
+    <string name="link_share">Share link</string>
+    <string name="link_wait">Waiting for your partner. The link works for one person for 24 hours.</string>
+    <string name="link_wait_ok">Waiting for confirmation on the other phone</string>
+    <string name="link_compare">Compare this code in person or by calling your partner. If it differs, cancel.</string>
+    <string name="link_confirm">Codes match. Connect</string>
+    <string name="link_closed">Invitation closed or expired. Ask for a new link.</string>
+    <string name="link_error">Could not connect. Check the link and your internet connection.</string>
+    <string name="link_cancel">Cancel invitation</string>
+    <string name="link_ready">Chat is ready</string>
+    <string name="link_access">Set up sharing</string>
+    <string name="link_private">Connecting opens a chat. Your diary and calendar stay private.</string>
+    <string name="link_chat">Go to chat</string>
+    <string name="link_profile">Your profile · %1$s</string>
+    <string name="link_other">Finish or cancel the previous invitation first.</string>
+    <string name="link_close">Close</string>
 </resources>

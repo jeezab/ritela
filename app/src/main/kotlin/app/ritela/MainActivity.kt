@@ -14,6 +14,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         files.inspect(intent)
+        if (intent.data?.scheme == "https") setIntent(Intent(Intent.ACTION_MAIN))
         setContent {
             CompositionLocalProvider(app.ritela.ui.LocalPartnerFileRequest provides files) {
                 ProfileApp()
@@ -24,5 +25,6 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         files.inspect(intent)
+        if (intent.data?.scheme == "https") setIntent(Intent(Intent.ACTION_MAIN))
     }
 }

@@ -111,16 +111,24 @@ internal fun PartnerSetup(
     enabled: Boolean,
     settings: () -> Unit,
     create: () -> Unit,
-    open: () -> Unit
+    open: () -> Unit,
+    link: (() -> Unit)? = null
 ) {
     Text(stringResource(R.string.partner_onboarding_steps))
+    if (link !=
+        null
+    ) {
+        Button(link, Modifier.fillMaxWidth(), enabled = enabled) {
+            Text(stringResource(R.string.link_invite))
+        }
+    }
     val label = when {
         sync.active -> R.string.sync_internet_enabled
         sync is SyncSettingsLoad.Ready -> R.string.sync_internet_enable
         else -> R.string.sync_title
     }
     TextButton(settings, enabled = enabled) { Text(stringResource(label)) }
-    Button(create, Modifier.fillMaxWidth(), enabled = enabled) {
+    OutlinedButton(create, Modifier.fillMaxWidth(), enabled = enabled) {
         Text(stringResource(R.string.partner_invite))
     }
     OutlinedButton(open, Modifier.fillMaxWidth(), enabled = enabled) {

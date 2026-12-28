@@ -5,7 +5,7 @@
     <string name="partner_exchange_card">Data exchange</string>
     <string name="partner_exchange_hint">Encrypted file from afar or Bluetooth nearby.</string>
     <string name="partner_manual_exchange">Nothing syncs automatically. Each exchange is started by you.</string>
-    <string name="partner_onboarding_steps">For online chat, enable sync on both phones first. Send or open an invitation, then compare codes before connecting.</string>
+    <string name="partner_onboarding_steps">Send a link and compare the code on both phones. You can also use a file or Bluetooth.</string>
     <string name="partner_connection_info">How to add a partner</string>
     <string name="partner_code_label">Verification code</string>
     <string name="partner_codes_differ">The codes do not match</string>

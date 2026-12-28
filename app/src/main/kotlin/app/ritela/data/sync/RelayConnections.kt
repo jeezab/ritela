@@ -72,11 +72,6 @@ class RelayConnections(
                 partner.acceptMailbox(raw)
             }
         }
-        runCatching {
-            runtime.readPairing(routeSlot(keys.deviceId, keys.nonce))?.let { raw ->
-                runtime.installSendRoute(raw)
-            }
-        }
         partner.snapshot().identities.filter { it.exchangeEnabled }.forEach { peer ->
             peer.devices.filter { it.enabled && it.mutualConfirmed }.forEach { device ->
                 if (runtime.sendRoute(peer.id, device.id) != null) return@forEach
@@ -86,6 +81,12 @@ class RelayConnections(
                     val offer = runtime.receiveOffer(peer.id, device.id, certificate)
                     runtime.publishPairing(routeSlot(device.id, device.remoteNonce), offer)
                 }
+            }
+        }
+        // Publish our route before accepting the first reply, including on sequential starts.
+        runCatching {
+            runtime.readPairing(routeSlot(keys.deviceId, keys.nonce))?.let { raw ->
+                runtime.installSendRoute(raw)
             }
         }
     }

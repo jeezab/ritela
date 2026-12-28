@@ -117,6 +117,11 @@ fun RitelaApp(model: PeriodViewModel = viewModel(factory = PeriodViewModel.Facto
     }
     RitelaTheme(darkTheme = darkTheme) {
         PartnerExternalImport()
+        if (profile != null) {
+            HomeTheme {
+                LinkDialog(profile, partnerMode.show || partnerMode.recipient) { page = 3 }
+            }
+        }
         Scaffold(bottomBar = {
             HomeTheme { AppNavigation(page, partnerMode.show, partnerMode.recipient) { page = it } }
         }) { contentPadding ->

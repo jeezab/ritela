@@ -11,4 +11,21 @@
     <string name="share_request">Предложить обновления</string>
     <string name="share_legacy">Чтобы возобновить обмен, обновите Ritela на обоих устройствах.</string>
     <string name="share_review">Обновления на паузе. Проверьте поля и даты в разделе «Поделиться данными».</string>
+    <string name="link_invite">Пригласить по ссылке</string>
+    <string name="link_join">Подключиться</string>
+    <string name="link_share">Отправить ссылку</string>
+    <string name="link_wait">Ждём партнёра. Ссылка действует сутки для одного человека.</string>
+    <string name="link_wait_ok">Ждём подтверждения на втором телефоне</string>
+    <string name="link_compare">Сверьте код лично или по телефону. Если коды разные, отмените подключение.</string>
+    <string name="link_confirm">Коды совпадают, подключить</string>
+    <string name="link_closed">Приглашение отменено или истекло. Нужна новая ссылка.</string>
+    <string name="link_error">Не удалось подключиться. Проверьте ссылку и интернет.</string>
+    <string name="link_cancel">Отменить приглашение</string>
+    <string name="link_ready">Чат готов</string>
+    <string name="link_access">Настроить доступ</string>
+    <string name="link_private">Подключение открывает чат. Дневник и календарь остаются закрытыми.</string>
+    <string name="link_chat">Перейти в чат</string>
+    <string name="link_profile">Ваш профиль · %1$s</string>
+    <string name="link_other">Сначала завершите или отмените предыдущее приглашение.</string>
+    <string name="link_close">Закрыть</string>
 </resources>

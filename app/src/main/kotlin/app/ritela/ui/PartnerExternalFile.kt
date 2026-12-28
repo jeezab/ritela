@@ -25,12 +25,18 @@ import app.ritela.R
 import kotlinx.coroutines.flow.MutableStateFlow
 
 class PartnerFileRequest {
+    internal val link = MutableStateFlow<app.ritela.data.InviteLink?>(null)
     val uri = MutableStateFlow<Uri?>(null)
     fun inspect(intent: Intent?) {
         val value = when (intent?.action) {
             Intent.ACTION_VIEW -> intent.data
             Intent.ACTION_SEND -> stream(intent)
             else -> null
+        }
+        link.value = if (intent?.action == Intent.ACTION_VIEW && value?.scheme == "https") {
+            app.ritela.data.InviteLink.parse(app.ritela.BuildConfig.RELAY_ORIGIN, value.toString())
+        } else {
+            null
         }
         uri.value = value?.takeIf { it.scheme == "content" }
     }

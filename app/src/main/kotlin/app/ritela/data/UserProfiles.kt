@@ -198,6 +198,9 @@ class ProfileSession(context: Context, val profileId: String) : ViewModelStoreOw
             "system"
         }
     )
+    internal val invitationFlow by lazy {
+        LinkSession(this, database, context.applicationContext)
+    }
     val partnerPreferences = PartnerPreferences(context.applicationContext, profileId)
     val savedDoodles = SavedDoodleLibrary(context.applicationContext, profileId)
 

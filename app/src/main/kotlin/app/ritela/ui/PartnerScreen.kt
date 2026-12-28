@@ -271,6 +271,17 @@ fun PartnerScreen(padding: PaddingValues) {
     var now by remember { mutableStateOf(System.currentTimeMillis()) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { now = System.currentTimeMillis() }
     val managed = directory.contacts.firstOrNull { it.id == selected }
+    val requested by session.invitationFlow.openChat.collectAsStateWithLifecycle()
+    var offerAccess by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(requested, directory.contacts) {
+        requested?.let { id ->
+            if (directory.contacts.any { it.id == id }) {
+                opened = id
+                offerAccess = id
+                session.invitationFlow.openChat.value = null
+            }
+        }
+    }
     val openedContact = directory.contacts.firstOrNull { it.id == opened }
     LaunchedEffect(opened, directory.contacts) {
         if (opened != null && openedContact == null) opened = null
@@ -414,6 +425,16 @@ fun PartnerScreen(padding: PaddingValues) {
                 }
             }
         }
+        if (offerAccess != null && offerAccess == openedContact?.id) {
+            PartnerModal(stringResource(R.string.link_ready), { offerAccess = null }) {
+                Text(stringResource(R.string.link_private))
+                Button({
+                    offerAccess = null
+                    sharing = true
+                }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.link_access)) }
+                TextButton({ offerAccess = null }) { Text(stringResource(R.string.link_chat)) }
+            }
+        }
         if (onboarding) {
             PartnerModal(stringResource(R.string.partner_add_close), {
                 onboarding =
@@ -423,6 +444,16 @@ fun PartnerScreen(padding: PaddingValues) {
                     syncSettingsState(session.syncSettings),
                     !busy,
                     settings = { connectionActivation = true },
+                    link = if (app.ritela.BuildConfig.RELAY_ORIGIN.isBlank()) {
+                        null
+                    } else {
+                        (
+                            {
+                                onboarding = false
+                                session.invitationFlow.show.value = true
+                            }
+                            )
+                    },
                     create = {
                         onboarding = false
                         model.createInvitation(profileName, fresh = true)

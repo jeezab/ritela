@@ -5,7 +5,7 @@
     <string name="partner_exchange_card">Обмен данными</string>
     <string name="partner_exchange_hint">Зашифрованный файл на расстоянии или Bluetooth рядом.</string>
     <string name="partner_manual_exchange">Автоматической синхронизации нет. Каждый обмен запускаете вы.</string>
-    <string name="partner_onboarding_steps">Для чата через интернет сначала включите синхронизацию на обоих телефонах. Отправьте или откройте приглашение и сверьте коды перед подключением.</string>
+    <string name="partner_onboarding_steps">Отправьте ссылку и сверьте код на обоих телефонах. Также можно использовать файл или Bluetooth.</string>
     <string name="partner_connection_info">Как добавить партнёра</string>
     <string name="partner_code_label">Код проверки</string>
     <string name="partner_codes_differ">Коды не совпадают</string>

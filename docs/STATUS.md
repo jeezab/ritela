@@ -1,5 +1,9 @@
 # Точка продолжения
 
+## 2026-12-28 · Взаимные приглашения Android
+
+Android принимает только точный URL приглашения, показывает профиль и согласие на интернет, хранит незавершённое подключение в профиле. Два подписанных подтверждения открывают чат. Исправлен порядок публикации маршрутов при последовательном подключении. Проверены formatKotlin, checkKotlin, assembleDebug, verify-apk, lintDebug, RelayRuntimeTest, PartnerControlsTest, PartnerExperienceTest, PartnerMessengerTest, PartnerUiTest, снимок подключения 320 dp. Два тестовых клиента прошли сверку и доставку. Проверить App Links, возврат из мессенджера и установку на устройствах после развёртывания. Далее проверить старые очереди и подсказку доступа.
+
 ## 2026-12-28 · Границы доступа 0.5.0
 
 Фиксированная дата начала, отдельное согласие на цикл, проверка области при автоматической отправке и приёме, тихое обновление календаря и статусы чата. Старые автоматические разрешения требуют пересмотра. Проверены formatKotlin, checkKotlin, assembleDebug, lintDebug (6 hints), verify-apk, выбранные тесты RelayRuntime, PartnerReliability, PartnerRefinement, PartnerShareSelection, SyncQueue, PartnerExperience, PartnerControls и 5 сценариев PartnerMessenger, снимки RU/EN. Далее подключить Android к локально проверенному API ссылок. Проверки на двух устройствах пока нет.

@@ -123,6 +123,21 @@ class PartnerPreferences(context: Context, profile: String) {
             if (error is kotlinx.coroutines.CancellationException) throw error
             emit(PartnerMode(failed = true))
         }.stateIn(scope, SharingStarted.Eagerly, PartnerMode())
+    internal val pendingLink = store.data.map { it[LINK] }
+    internal suspend fun keepLink(value: String?) {
+        store.edit { if (value == null) it.remove(LINK) else it[LINK] = value }
+    }
+    internal suspend fun finishLink(contact: String, recipient: Boolean) {
+        store.edit {
+            it[SHOW] = true
+            it[SELECTED] = contact
+            if (recipient && it[RECIPIENT] == null && it[HOME_SELECTED] == null) {
+                it[RECIPIENT] = true
+                it[HOME_SELECTED] = contact
+            }
+            it.remove(LINK)
+        }
+    }
     suspend fun show(value: Boolean) {
         store.edit { it[SHOW] = value }
     }
@@ -145,6 +160,7 @@ class PartnerPreferences(context: Context, profile: String) {
         }
     }
     companion object {
+        private val LINK = androidx.datastore.preferences.core.stringPreferencesKey("pending-link")
         private val SHOW = booleanPreferencesKey("show")
         private val RECIPIENT = booleanPreferencesKey("recipient")
         private val SELECTED = androidx.datastore.preferences.core.stringPreferencesKey("selected")

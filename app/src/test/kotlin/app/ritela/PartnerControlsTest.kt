@@ -1,6 +1,7 @@
 package app.ritela
 
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.rememberScrollState
@@ -8,15 +9,18 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
@@ -199,6 +203,25 @@ class PartnerControlsTest {
         assertEquals(0, actions)
     }
 
+    @Test fun onlyExactViewIntentOpensInvitationWithoutStartingNetwork() {
+        val files = app.ritela.ui.PartnerFileRequest()
+        val origin = BuildConfig.RELAY_ORIGIN
+        val invite = app.ritela.data.InviteLink.create()
+        val uri = android.net.Uri.parse(invite.url(origin))
+        files.inspect(android.content.Intent(android.content.Intent.ACTION_SEND, uri))
+        assertEquals(null, files.link.value)
+        files.inspect(android.content.Intent(android.content.Intent.ACTION_VIEW, uri))
+        assertEquals(if (origin.isEmpty()) null else invite.slot, files.link.value?.slot)
+        assertEquals(null, files.uri.value)
+        files.inspect(
+            android.content.Intent(
+                android.content.Intent.ACTION_VIEW,
+                uri.buildUpon().fragment("broken").build()
+            )
+        )
+        assertEquals(null, files.link.value)
+    }
+
     @Test fun setupReflectsRegistrationAndKeepsBothInvitationActions() {
         compose.waitUntil(10000) {
             compose.onAllNodesWithTag("nav-today").fetchSemanticsNodes().isNotEmpty()
@@ -207,17 +230,31 @@ class PartnerControlsTest {
         val actions = mutableListOf<String>()
         compose.activity.setContent {
             HomeTheme {
-                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                Column(
+                    Modifier.fillMaxSize().background(app.ritela.ui.HomeColors.card)
+                        .verticalScroll(rememberScrollState())
+                ) {
                     PartnerSetup(
                         SyncSettingsLoad.Ready(snapshot.value),
                         true,
                         { actions.add("settings") },
                         { actions.add("create") },
-                        { actions.add("open") }
+                        { actions.add("open") },
+                        { actions.add("link") }
                     )
                 }
             }
         }
+        if (System.getProperty("ritela.skipScreenshots") != "true") {
+            val bitmap = compose.onRoot().captureToImage().asAndroidBitmap()
+            val dir = java.io.File(requireNotNull(System.getProperty("ritela.screenshotDir")))
+            dir.mkdirs()
+            java.io.File(dir, "partner-messenger-link.png").outputStream().use {
+                bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+            }
+        }
+        compose.onNodeWithText(compose.activity.getString(R.string.link_invite))
+            .performScrollTo().performClick()
         val enable = compose.activity.getString(R.string.sync_internet_enable)
         compose.onNodeWithText(enable).performScrollTo().performClick()
         compose.runOnIdle { snapshot.value = snapshot.value.copy(registered = true) }
@@ -227,7 +264,7 @@ class PartnerControlsTest {
         listOf(R.string.partner_invite, R.string.partner_open_invitation).forEach {
             compose.onNodeWithText(compose.activity.getString(it)).performScrollTo().performClick()
         }
-        assertEquals(listOf("settings", "create", "open"), actions)
+        assertEquals(listOf("link", "settings", "create", "open"), actions)
     }
 
     @Test fun invitationActionsAreAccessibleWithoutQrOrCamera() {

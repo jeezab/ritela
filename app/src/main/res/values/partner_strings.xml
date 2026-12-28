@@ -6,7 +6,7 @@
     <string name="partner_empty">Add your partner and compare the verification codes on both phones.</string>
 
     <string name="partner_error">Could not complete this action. Check the file, verified contact, device and permissions. Nothing was silently replaced.</string>
-    <string name="partner_invite">My invitation</string>
+    <string name="partner_invite">Create invitation file</string>
     <string name="partner_import">Open a Ritela file</string>
     <string name="partner_receive">Receive via Bluetooth</string>
     <string name="partner_group">Shared view</string>

@@ -113,6 +113,26 @@ class RelayRuntime(
         }
     }
 
+    internal suspend fun linkRequest(
+        slot: String,
+        action: String? = null,
+        payload: String? = null
+    ): JSONObject = tracked {
+        require(slot.matches(Regex("[0-9a-f]{64}")))
+        check(registered())
+        val http = client(requireNotNull(vault.load()))
+        val path = "/v1/links/$slot"
+        if (action == null) {
+            http.request("GET", path)
+        } else {
+            http.request(
+                "POST",
+                path,
+                JSONObject().put("action", action).put("payload", payload).toString().toByteArray()
+            )
+        }
+    }
+
     suspend fun publishPairing(slot: String, invitation: String) {
         if (!registered() || invitation.length !in 1..12000) return
         val keys = vault.load() ?: return
