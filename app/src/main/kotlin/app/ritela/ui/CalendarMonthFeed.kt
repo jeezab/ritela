@@ -98,14 +98,16 @@ internal fun CalendarMonthFeed(
             items(count, key = { it }) { index ->
                 val displayed = firstMonth.plusMonths(index.toLong())
                 Column(Modifier.testTag("calendar-month-$displayed")) {
-                    Text(
-                        monthYearLabel(displayed, LocalConfiguration.current.locales[0]),
-                        Modifier.padding(
-                            horizontal = Spacing.medium,
-                            vertical = Spacing.medium
-                        ),
-                        style = MaterialTheme.typography.titleMedium
-                    )
+                    if (index != visibleIndex) {
+                        Text(
+                            monthYearLabel(displayed, LocalConfiguration.current.locales[0]),
+                            Modifier.padding(
+                                horizontal = Spacing.medium,
+                                vertical = Spacing.medium
+                            ),
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                    }
                     MonthGrid(
                         displayed,
                         today,

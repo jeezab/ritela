@@ -10,7 +10,7 @@
     <string name="share_once">Switch to a one-time share</string>
     <string name="share_request">Request access to send updates</string>
     <string name="share_legacy">Update both devices to resume sharing.</string>
-    <string name="share_review">Updates paused. Review the fields and dates in Share data.</string>
+    <string name="share_review">Updates paused. Check the recipient, fields and dates before restarting.</string>
     <string name="link_invite">Invite by link</string>
     <string name="link_join">Connect</string>
     <string name="link_share">Share link</string>
@@ -32,4 +32,7 @@
     <string name="share_later">Later</string>
     <string name="share_review_contact">Review · %1$s</string>
     <string name="share_visibility">Hiding the tab does not stop updates.</string>
+    <string name="journal_customize">Customize</string>
+    <string name="share_empty">No shared records yet. You can already chat.</string>
+    <string name="share_updated">Received %1$s</string>
 </resources>

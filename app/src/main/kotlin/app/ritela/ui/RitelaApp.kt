@@ -71,8 +71,10 @@ fun RitelaApp(model: PeriodViewModel = viewModel(factory = PeriodViewModel.Facto
     var deletingId by rememberSaveable { mutableStateOf<String?>(null) }
     var loggingField by rememberSaveable { mutableStateOf<String?>(null) }
     var loggingDay by rememberSaveable { mutableStateOf<Long?>(null) }
-    var page by rememberSaveable { mutableStateOf(0) }
-    var addingDay by rememberSaveable { mutableStateOf(LocalDate.now().toEpochDay()) }
+    var page by rememberSaveable { androidx.compose.runtime.mutableIntStateOf(0) }
+    var addingDay by rememberSaveable {
+        androidx.compose.runtime.mutableLongStateOf(LocalDate.now().toEpochDay())
+    }
     val pageStates = rememberSaveableStateHolder()
     LaunchedEffect(pendingInvitation) {
         if (pendingInvitation != null) {

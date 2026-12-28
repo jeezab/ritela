@@ -3,8 +3,8 @@
     <string name="partner_application_mode">Application mode</string>
     <string name="partner_my_calendar">My calendar</string>
     <string name="partner_my_calendar_hint">Cycle tracking, journal and forecasts</string>
-    <string name="partner_recipient_hint">Follow your partner’s cycle</string>
-    <string name="partner_mode_hint">You can change modes at any time. Your records will be kept.</string>
+    <string name="partner_recipient_hint">Shared calendar and chat</string>
+    <string name="partner_mode_hint">Switch modes without losing entries.</string>
     <string name="partner_cycle_category">Period history</string>
     <string name="partner_forecast_category">Forecasts and phases</string>
     <string name="partner_periods_hint">Recorded dates within the selected range</string>

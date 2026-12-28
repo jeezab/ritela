@@ -1,11 +1,11 @@
 <resources>
     <string name="partner_welcome_title">Ещё ближе</string>
-    <string name="partner_welcome_body">Делитесь циклом, отправляйте дудлы и оставляйте маленькие сюрпризы друг другу!</string>
+    <string name="partner_welcome_body">Начните с чата. Доступ к записям можно настроить позже.</string>
     <string name="partner_add_close">Добавить партнёра</string>
     <string name="partner_exchange_card">Обмен данными</string>
     <string name="partner_exchange_hint">Зашифрованный файл на расстоянии или Bluetooth рядом.</string>
     <string name="partner_manual_exchange">Автоматической синхронизации нет. Каждый обмен запускаете вы.</string>
-    <string name="partner_onboarding_steps">Отправьте ссылку и сверьте код на обоих телефонах. Также можно использовать файл или Bluetooth.</string>
+    <string name="partner_onboarding_steps">Перед подключением сверьте коды на двух телефонах.</string>
     <string name="partner_connection_info">Как добавить партнёра</string>
     <string name="partner_code_label">Код проверки</string>
     <string name="partner_codes_differ">Коды не совпадают</string>

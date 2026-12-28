@@ -62,6 +62,7 @@ class JournalEditingUiTest {
         compose.onNodeWithTag("sex-CONDOM").assertIsNotSelected()
         compose.onNodeWithTag("sex-VAGINAL").assertDoesNotExist()
         compose.onNodeWithTag("discharge-UNUSUAL").assertDoesNotExist()
+        compose.onNodeWithTag("journal-customize").performClick()
         compose.onNodeWithTag("journal-edit-sex").performScrollTo().performClick()
         for (id in listOf("NONE", "CONDOM", "NO_BARRIER")) {
             compose.onNodeWithTag("journal-remove-sex-$id").assertDoesNotExist()
@@ -91,6 +92,7 @@ class JournalEditingUiTest {
                     it
             })
         }
+        compose.onNodeWithTag("journal-customize").performClick()
         compose.onNodeWithTag("journal-edit-discharge").performScrollTo().performClick()
         compose.onNodeWithTag("journal-remove-discharge-DRY").assertDoesNotExist()
         compose.onNodeWithText(

@@ -872,6 +872,7 @@ class HomeScreenTest {
             compose.waitForIdle()
         }
         compose.onNodeWithTag("log-day").performScrollTo().performClick()
+        compose.onNodeWithTag("journal-customize").performClick()
         compose.onNodeWithTag("journal-edit-headache").performScrollTo().performClick()
         saveRendering("journal-editor", dialog = true)
         val reorder = compose.onNodeWithTag("headache-SEVERE").performScrollTo()
@@ -915,6 +916,7 @@ class HomeScreenTest {
         ).performScrollTo().assertIsSelected()
         compose.onNodeWithTag("journal-icon-STAR").performScrollTo().assertIsSelected()
         val sections = runBlocking { app.journal.layout.first().sections }
+        compose.onNodeWithTag("journal-customize").performClick()
         for (section in sections) {
             compose.onNodeWithTag("journal-edit-${section.id}").performScrollTo().performClick()
             compose.onNodeWithTag("journal-delete-${section.id}").performScrollTo().performClick()
@@ -966,6 +968,7 @@ class HomeScreenTest {
                 }
             }
         }
+        compose.onNodeWithTag("journal-customize").performClick()
         compose.onNodeWithTag("journal-edit-sleep").performClick()
         val from = compose.onNodeWithTag("sleep-a").fetchSemanticsNode().boundsInRoot
         val to = compose.onNodeWithTag("sleep-b").fetchSemanticsNode().boundsInRoot
@@ -1642,6 +1645,8 @@ class HomeScreenTest {
         }
         compose.onNodeWithTag("log-day")
             .performScrollTo().assertIsEnabled().performClick()
+        compose.onNodeWithTag("journal-edit-discharge").assertDoesNotExist()
+        compose.onNodeWithTag("journal-customize").performClick()
         compose.onNodeWithTag("journal-edit-discharge").assertExists()
     }
 

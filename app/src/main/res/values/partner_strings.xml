@@ -1,8 +1,8 @@
 <resources>
     <string name="partner_title">Partner</string>
     <string name="partner_mode">Partner mode</string>
-    <string name="partner_show">Show Partner section</string>
-    <string name="partner_private">Hiding this tab does not stop sharing. Manage access in the contact profile.</string>
+    <string name="partner_show">Show Partner tab</string>
+    <string name="partner_private">Manage access in the contact profile.</string>
     <string name="partner_empty">Add your partner and compare the verification codes on both phones.</string>
 
     <string name="partner_error">Could not complete this action. Check the file, verified contact, device and permissions. Nothing was silently replaced.</string>
@@ -13,7 +13,7 @@
     <string name="partner_linked">Connection confirmed</string>
     <string name="partner_doodle">Doodle</string>
     <string name="partner_manage">Partner settings</string>
-    <string name="partner_gallery">Our little messages</string>
+    <string name="partner_gallery">Chat</string>
     <string name="partner_received">Received</string>
     <string name="partner_open_doodle">Open doodle</string>
     <string name="partner_identity">Export and restore identity</string>

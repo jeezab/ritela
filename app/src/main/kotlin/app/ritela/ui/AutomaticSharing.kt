@@ -198,7 +198,13 @@ internal fun ReviewSharing(session: ProfileSession) {
                 session.partnerModel.updatePreferences {
                     session.partnerPreferences.show(true)
                     session.partnerPreferences.select(contact.id)
-                    session.invitationFlow.openChat.value = contact.id
+                    val row = legacy.first { it.peerIdentity in contact.identities }
+                    session.invitationFlow.openChat.value = app.ritela.data.LinkSession.ChatTarget(
+                        contact.id,
+                        row.peerIdentity,
+                        row.peerDevice,
+                        true
+                    )
                     session.partnerPreferences.acknowledgeReview()
                 }
             }) { Text(stringResource(R.string.share_review_contact, contact.name)) }

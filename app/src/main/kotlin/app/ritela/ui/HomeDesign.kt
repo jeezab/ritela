@@ -32,7 +32,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -81,11 +80,7 @@ fun HomeTheme(content: @Composable () -> Unit) {
             onSurface = HomeColors.text, onSurfaceVariant = HomeColors.muted,
             outline = HomeColors.border, outlineVariant = HomeColors.border.copy(alpha = 0.5f)
         ),
-        typography = RitelaTypography.copy(
-            headlineLarge = RitelaTypography.headlineLarge.copy(fontFamily = FontFamily.Serif),
-            headlineMedium = RitelaTypography.headlineMedium.copy(fontFamily = FontFamily.Serif),
-            titleLarge = RitelaTypography.titleLarge.copy(fontFamily = FontFamily.Serif)
-        ),
+        typography = RitelaTypography,
         content = {
             CompositionLocalProvider(LocalContentColor provides HomeColors.text, content = content)
         }

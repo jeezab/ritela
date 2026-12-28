@@ -3,8 +3,8 @@
     <string name="partner_application_mode">Режим приложения</string>
     <string name="partner_my_calendar">Мой календарь</string>
     <string name="partner_my_calendar_hint">Ведение цикла, дневник и прогнозы</string>
-    <string name="partner_recipient_hint">Отслеживайте цикл близкого человека</string>
-    <string name="partner_mode_hint">Режим можно изменить в любой момент. Ваши записи сохранятся</string>
+    <string name="partner_recipient_hint">Общий календарь и чат</string>
+    <string name="partner_mode_hint">При смене режима записи сохранятся.</string>
     <string name="partner_cycle_category">История месячных</string>
     <string name="partner_forecast_category">Прогнозы и фазы</string>
     <string name="partner_periods_hint">Записанные даты за выбранный период</string>

@@ -4,13 +4,13 @@
     <string name="sync_auto_enable">Автоматически обновлять этот выбор</string>
     <string name="sync_auto_consent">Обновления начнутся после согласия партнёра. Сообщения и рисунки отправляются отдельно.</string>
     <string name="sync_auto_request">Запрос на автообновления</string>
-    <string name="sync_auto_waiting">Ждём, когда получатель разрешит эти обновления в своём чате.</string>
+    <string name="sync_auto_waiting">Ждём согласия. Обновите Ritela на обоих телефонах.</string>
     <string name="sync_auto_fields">Выбранных полей дневника: %1$d</string>
     <string name="sync_auto_receive_consent">Разрешить этому подтверждённому автору обновлять выбранные данные. Полученные записи остаются отдельно от вашего дневника.</string>
     <string name="sync_auto_approve">Разрешить выбранные обновления</string>
     <string name="sync_auto_approved">Обновления разрешены</string>
     <string name="sync_auto_active">Выбранные поля для автообновлений</string>
-    <string name="sync_auto_pause">Остановить автообновления</string>
+    <string name="sync_auto_pause">Остановить обмен</string>
     <string name="sync_chat_queued">В очереди</string>
     <string name="sync_chat_stored">Отправлено</string>
     <string name="sync_chat_error">Ошибка доставки</string>

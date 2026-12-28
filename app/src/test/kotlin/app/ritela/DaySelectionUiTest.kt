@@ -67,6 +67,7 @@ class DaySelectionUiTest {
         compose.activity.setContent {
             DayLogEntry(DayLog(today), PeriodUiState(loading = false), {}, {})
         }
+        compose.onNodeWithTag("journal-customize").performClick()
         compose.onNodeWithTag("journal-edit-sex").performScrollTo().performClick()
         compose.onNodeWithTag("journal-remove-sex-NONE").assertDoesNotExist()
         compose.onNodeWithTag("journal-remove-sex-CONDOM").assertDoesNotExist()

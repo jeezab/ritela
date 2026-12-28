@@ -1,6 +1,6 @@
 <resources>
     <string name="day_log_title">How was your day?</string>
-    <string name="log_day">Log your day</string>
+    <string name="log_day">Log today</string>
     <string name="headache">Headache</string>
     <string name="cramps">Cramps</string>
     <string name="backache">Back pain</string>
@@ -43,7 +43,7 @@
     <string name="days_range">%1$d–%2$d d</string>
     <string name="chart_empty">Mark two period starts and the chart will appear.</string>
     <string name="chart_values">Cycle lengths in days: %s</string>
-    <string name="calendar_history">Record history</string>
+    <string name="calendar_history">History</string>
     <string name="day_has_log">Day logged</string>
     <string name="help_title">For you</string>
     <string name="help_all">All articles</string>

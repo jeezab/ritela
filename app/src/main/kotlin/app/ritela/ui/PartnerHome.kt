@@ -51,7 +51,7 @@ internal fun PartnerHome(padding: PaddingValues, calendar: () -> Unit, messagesP
     val snapshot = remember(message?.body) { message?.let { PartnerSnapshot(JSONObject(it.body)) } }
     PartnerHomeContent(padding, directory.contacts, contact, snapshot, {
         session.partnerModel.updatePreferences { session.partnerPreferences.selectHome(it) }
-    }, calendar, messagesPage)
+    }, calendar, messagesPage, message?.received)
 }
 
 @Composable
@@ -62,7 +62,8 @@ internal fun PartnerHomeContent(
     snapshot: PartnerSnapshot?,
     onSelect: (String) -> Unit,
     calendar: () -> Unit,
-    messagesPage: () -> Unit
+    messagesPage: () -> Unit,
+    received: Long? = null
 ) {
     var choosing by remember { mutableStateOf(false) }
     HomeTheme {
@@ -109,7 +110,23 @@ internal fun PartnerHomeContent(
                 }
             }
             key(contact?.id) {
-                snapshot?.let { PartnerCycleSummary(it) }
+                if (snapshot == null) {
+                    Text(
+                        stringResource(
+                            if (contact ==
+                                null
+                            ) {
+                                R.string.partner_choose_home
+                            } else {
+                                R.string.share_empty
+                            }
+                        ),
+                        color = HomeColors.muted
+                    )
+                } else {
+                    PartnerCycleSummary(snapshot)
+                    received?.let { ReceivedTime(it) }
+                }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(
                         calendar,
@@ -197,8 +214,37 @@ internal fun PartnerCalendarPage(padding: PaddingValues) {
                         style = MaterialTheme.typography.titleMedium
                     )
                 }
-                PartnerReceivedCalendar(snapshot, Modifier.weight(1f))
+                if (message == null) {
+                    Text(
+                        stringResource(
+                            if (contact ==
+                                null
+                            ) {
+                                R.string.partner_choose_home
+                            } else {
+                                R.string.share_empty
+                            }
+                        ),
+                        Modifier.padding(HomeSpacing.gutter)
+                    )
+                } else {
+                    ReceivedTime(message.received)
+                    PartnerReceivedCalendar(snapshot, Modifier.weight(1f))
+                }
             }
         }
     }
+}
+
+@Composable
+private fun ReceivedTime(received: Long) {
+    Text(
+        stringResource(
+            R.string.share_updated,
+            PartnerFormatter(LocalResources.current).moment(received)
+        ),
+        Modifier.padding(horizontal = HomeSpacing.gutter),
+        style = MaterialTheme.typography.bodySmall,
+        color = HomeColors.muted
+    )
 }

@@ -269,16 +269,18 @@ fun PartnerScreen(padding: PaddingValues) {
         if (candidate != null || connectedNotice || legacyInvitation) showExchange = false
     }
     // Date-locked letters are evaluated again on each real application resume.
-    var now by remember { mutableStateOf(System.currentTimeMillis()) }
+    var now by remember { androidx.compose.runtime.mutableLongStateOf(System.currentTimeMillis()) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { now = System.currentTimeMillis() }
     val managed = directory.contacts.firstOrNull { it.id == selected }
     val requested by session.invitationFlow.openChat.collectAsStateWithLifecycle()
-    var offerAccess by remember { mutableStateOf<String?>(null) }
+    var offerAccess by remember { mutableStateOf<app.ritela.data.LinkSession.ChatTarget?>(null) }
     LaunchedEffect(requested, directory.contacts) {
-        requested?.let { id ->
-            if (directory.contacts.any { it.id == id }) {
-                opened = id
-                offerAccess = id
+        requested?.let { target ->
+            if (directory.contacts.any { it.id == target.id && target.identity in it.identities }) {
+                opened = target.id
+                identitySelection = target.identity
+                deviceSelection = target.device
+                offerAccess = target
                 session.invitationFlow.openChat.value = null
             }
         }
@@ -426,9 +428,18 @@ fun PartnerScreen(padding: PaddingValues) {
                 }
             }
         }
-        if (offerAccess != null && offerAccess == openedContact?.id) {
-            PartnerModal(stringResource(R.string.link_ready), { offerAccess = null }) {
-                Text(stringResource(R.string.link_private))
+        val prompt = offerAccess
+        if (prompt != null && prompt.id == openedContact?.id && prompt.identity == identity?.id &&
+            prompt.device == device?.id
+        ) {
+            val title = if (prompt.review) R.string.share_check else R.string.link_ready
+            PartnerModal(stringResource(title), { offerAccess = null }) {
+                Text(openedContact.name)
+                Text(
+                    stringResource(
+                        if (prompt.review) R.string.share_review else R.string.link_private
+                    )
+                )
                 Button({
                     offerAccess = null
                     sharing = true

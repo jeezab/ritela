@@ -45,13 +45,20 @@ internal fun SyncSettings() {
     val manager = (LocalContext.current.applicationContext as RitelaApplication).profiles
     val active by manager.session.collectAsStateWithLifecycle()
     val session = LocalProfileSession.current ?: active
+    val connection = syncSettingsState(session.syncSettings)
     var showing by rememberSaveable(session.token) { mutableStateOf(false) }
     SettingsGroup {
         SettingsRow(
             stringResource(R.string.sync_title),
             R.drawable.ic_shield,
             modifier = Modifier.testTag("sync-settings"),
-            value = stringResource(R.string.sync_settings_summary)
+            value = stringResource(
+                when {
+                    connection.active -> R.string.sync_internet_enabled
+                    connection is SyncSettingsLoad.Ready -> R.string.sync_manual
+                    else -> R.string.sync_settings_summary
+                }
+            )
         ) {
             showing = true
         }

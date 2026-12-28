@@ -27,7 +27,13 @@ internal class LinkSession(
     private val preferences get() = session.partnerPreferences
     private val relay get() = session.relay
     val current = MutableStateFlow<Status?>(null)
-    val openChat = MutableStateFlow<String?>(null)
+    data class ChatTarget(
+        val id: String,
+        val identity: String,
+        val device: String,
+        val review: Boolean = false
+    )
+    val openChat = MutableStateFlow<ChatTarget?>(null)
     val show = MutableStateFlow(false)
     fun matches(link: InviteLink) = active?.slot == link.slot
     private var active: InviteLink? = null
@@ -123,7 +129,7 @@ internal class LinkSession(
             active = null
             current.value = null
             show.value = false
-            openChat.value = contact.id
+            openChat.value = ChatTarget(contact.id, peer.identity, peer.device.id)
             session.syncNow(retry = true)
         } else {
             current.value = Status(owner, null, peer, code, approved)

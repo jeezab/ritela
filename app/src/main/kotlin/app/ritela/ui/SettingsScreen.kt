@@ -46,10 +46,6 @@ private fun SettingsContent(
             verticalArrangement = Arrangement.spacedBy(HomeSpacing.gap)
         ) {
             Text(
-                stringResource(R.string.app_name),
-                style = MaterialTheme.typography.titleLarge.copy(fontSize = 32.sp)
-            )
-            Text(
                 stringResource(R.string.settings_title),
                 style = MaterialTheme.typography.headlineMedium,
                 modifier = Modifier.testTag("settings-heading")

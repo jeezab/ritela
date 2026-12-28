@@ -75,14 +75,13 @@ fun DaySummary(
     onQuickLog: ((String) -> Unit)? = null
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
-        Row(
+        androidx.compose.foundation.layout.FlowRow(
             Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
                 stringResource(R.string.home_title),
-                Modifier.weight(1f).heightIn(min = 48.dp)
+                Modifier.heightIn(min = 48.dp)
                     .wrapContentHeight(Alignment.CenterVertically),
                 style = MaterialTheme.typography.titleLarge
             )
@@ -93,7 +92,9 @@ fun DaySummary(
             ) {
                 Icon(painterResource(R.drawable.ic_note), contentDescription = null)
                 Text(
-                    stringResource(if (homeStyle) R.string.edit else R.string.log_day),
+                    stringResource(
+                        if (homeStyle && log != null) R.string.edit else R.string.log_day
+                    ),
                     Modifier.padding(start = Spacing.small)
                 )
             }
@@ -320,7 +321,7 @@ private fun SeriesInsight(values: List<Pair<LocalDate, Int>>) {
 private fun MeasuredChart(values: List<Pair<LocalDate, Int>>) {
     val displayed = if (LocalDensity.current.fontScale > 1.3f) values.takeLast(3) else values
     var selected by androidx.compose.runtime.saveable.rememberSaveable(values) {
-        androidx.compose.runtime.mutableStateOf(displayed.lastIndex)
+        androidx.compose.runtime.mutableIntStateOf(displayed.lastIndex)
     }
     val colors = MaterialTheme.colorScheme
     val description =

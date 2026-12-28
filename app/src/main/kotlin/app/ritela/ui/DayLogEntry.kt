@@ -197,6 +197,7 @@ private fun DayLogContent(
     var calendarIcon by rememberSaveable {
         mutableStateOf(initial.calendarIcon?.name)
     }
+    var customizing by rememberSaveable { mutableStateOf(false) }
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
     // Dialog targets: title, add-section, section:<id>, add-tag:<id>, tag:<section>:<tag>.
     var target by rememberSaveable { mutableStateOf<String?>(null) }
@@ -239,14 +240,26 @@ private fun DayLogContent(
                         Modifier.weight(1f),
                         style = MaterialTheme.typography.headlineMedium
                     )
-                    IconButton(
-                        onClick = {
-                            editLabel("title", layout.title)
-                        },
-                        enabled = !state.saving,
-                        modifier = Modifier.testTag("journal-edit-title")
-                    ) {
-                        Icon(painterResource(R.drawable.ic_edit), stringResource(R.string.edit))
+                    TextButton({
+                        customizing = !customizing
+                        editing = null
+                    }, Modifier.testTag("journal-customize"), enabled = !state.saving) {
+                        Text(
+                            stringResource(
+                                if (customizing) R.string.done else R.string.journal_customize
+                            )
+                        )
+                    }
+                    if (customizing) {
+                        IconButton(
+                            onClick = {
+                                editLabel("title", layout.title)
+                            },
+                            enabled = !state.saving,
+                            modifier = Modifier.testTag("journal-edit-title")
+                        ) {
+                            Icon(painterResource(R.drawable.ic_edit), stringResource(R.string.edit))
+                        }
                     }
                 }
                 Text(formattedDate(initial.date))
@@ -254,12 +267,14 @@ private fun DayLogContent(
                     Modifier.weight(1f).verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(Spacing.medium)
                 ) {
-                    TextButton(
-                        onClick = { editLabel("add-section", "") },
-                        enabled = !state.saving && layout.sections.size < 64,
-                        modifier = Modifier.testTag("journal-add-section")
-                    ) {
-                        Text(stringResource(R.string.journal_add_section))
+                    if (customizing) {
+                        TextButton(
+                            onClick = { editLabel("add-section", "") },
+                            enabled = !state.saving && layout.sections.size < 64,
+                            modifier = Modifier.testTag("journal-add-section")
+                        ) {
+                            Text(stringResource(R.string.journal_add_section))
+                        }
                     }
                     layout.sections.forEach { section ->
                         Surface(
@@ -279,18 +294,22 @@ private fun DayLogContent(
                                         Modifier.weight(1f).padding(start = Spacing.small),
                                         style = MaterialTheme.typography.titleMedium
                                     )
-                                    IconButton(
-                                        onClick = {
-                                            editing =
-                                                if (editing == section.id) null else section.id
-                                        },
-                                        enabled = !state.saving,
-                                        modifier = Modifier.testTag("journal-edit-${section.id}")
-                                    ) {
-                                        Icon(
-                                            painterResource(R.drawable.ic_edit),
-                                            stringResource(R.string.edit)
-                                        )
+                                    if (customizing) {
+                                        IconButton(
+                                            onClick = {
+                                                editing =
+                                                    if (editing == section.id) null else section.id
+                                            },
+                                            enabled = !state.saving,
+                                            modifier = Modifier.testTag(
+                                                "journal-edit-${section.id}"
+                                            )
+                                        ) {
+                                            Icon(
+                                                painterResource(R.drawable.ic_edit),
+                                                stringResource(R.string.edit)
+                                            )
+                                        }
                                     }
                                 }
                                 JournalChips(
@@ -384,17 +403,19 @@ private fun DayLogContent(
                     ) {
                         calendarIcon = it
                     }
-                    TextButton(
-                        {
-                            update(layout.restoreDefaultTags())
-                            editing = null
-                        },
-                        enabled = !state.saving,
-                        modifier = Modifier.testTag(
-                            "journal-restore-tags"
-                        )
-                    ) {
-                        Text(stringResource(R.string.journal_restore_tags))
+                    if (customizing) {
+                        TextButton(
+                            {
+                                update(layout.restoreDefaultTags())
+                                editing = null
+                            },
+                            enabled = !state.saving,
+                            modifier = Modifier.testTag(
+                                "journal-restore-tags"
+                            )
+                        ) {
+                            Text(stringResource(R.string.journal_restore_tags))
+                        }
                     }
                     state.problem?.let {
                         Text(problemText(it), color = MaterialTheme.colorScheme.error)

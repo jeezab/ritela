@@ -11,5 +11,5 @@
     <string name="selected_day_ranges">Возможные даты</string>
     <string name="selected_day_fertility_guide">Зелёные дни — компактный ориентир вокруг расчётной даты, а не весь возможный фертильный период. Отсутствие подсветки не означает безопасные дни.</string>
     <string name="selected_day_add_record">Добавить</string>
-    <string name="selected_day_delete_period">Удалить месячные</string>
+    <string name="selected_day_delete_period">Удалить запись</string>
 </resources>

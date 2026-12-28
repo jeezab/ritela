@@ -122,7 +122,9 @@ private fun PeriodEntryContent(
 ) {
     val duration = state.analysis.periodDuration.coerceAtLeast(1)
     val suggestedEnd = filledPeriodEnd(initialStart, duration, state.periods, editingId)
-    var startDay by rememberSaveable { mutableStateOf(initialStart.toEpochDay()) }
+    var startDay by rememberSaveable {
+        androidx.compose.runtime.mutableLongStateOf(initialStart.toEpochDay())
+    }
     var endDay by rememberSaveable {
         mutableStateOf<Long?>((initialEnd ?: suggestedEnd).toEpochDay())
     }

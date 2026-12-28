@@ -1,11 +1,11 @@
 <resources>
     <string name="partner_welcome_title">Even closer</string>
-    <string name="partner_welcome_body">Share your cycle, send doodles and leave little surprises for each other!</string>
+    <string name="partner_welcome_body">Chat first. Choose what to share later.</string>
     <string name="partner_add_close">Add partner</string>
     <string name="partner_exchange_card">Data exchange</string>
     <string name="partner_exchange_hint">Encrypted file from afar or Bluetooth nearby.</string>
     <string name="partner_manual_exchange">Nothing syncs automatically. Each exchange is started by you.</string>
-    <string name="partner_onboarding_steps">Send a link and compare the code on both phones. You can also use a file or Bluetooth.</string>
+    <string name="partner_onboarding_steps">Compare codes on both phones before connecting.</string>
     <string name="partner_connection_info">How to add a partner</string>
     <string name="partner_code_label">Verification code</string>
     <string name="partner_codes_differ">The codes do not match</string>

@@ -145,9 +145,7 @@ internal fun CycleForecastHero(
                             cycleDay?.let {
                                 Text(
                                     stringResource(R.string.hero_cycle_day, it),
-                                    style = MaterialTheme.typography.titleLarge.copy(
-                                        fontFamily = androidx.compose.ui.text.font.FontFamily.Serif
-                                    )
+                                    style = MaterialTheme.typography.titleLarge
                                 )
                             }
                             if (phase != EstimatedCyclePhase.UNKNOWN) {

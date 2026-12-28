@@ -4,13 +4,13 @@
     <string name="sync_auto_enable">Automatically update this selection</string>
     <string name="sync_auto_consent">Updates start after your partner agrees. Send messages and drawings separately.</string>
     <string name="sync_auto_request">Request for automatic updates</string>
-    <string name="sync_auto_waiting">Waiting for the recipient to allow these updates in their chat.</string>
+    <string name="sync_auto_waiting">Waiting for approval. Both phones need the update.</string>
     <string name="sync_auto_fields">Selected diary fields: %1$d</string>
     <string name="sync_auto_receive_consent">Allow this verified author to send updates to this selection. Received records remain separate from your own diary.</string>
     <string name="sync_auto_approve">Allow selected updates</string>
     <string name="sync_auto_approved">Updates allowed</string>
     <string name="sync_auto_active">Selected fields for automatic updates</string>
-    <string name="sync_auto_pause">Stop automatic updates</string>
+    <string name="sync_auto_pause">Stop updates</string>
     <string name="sync_chat_queued">Queued</string>
     <string name="sync_chat_stored">Sent</string>
     <string name="sync_chat_error">Delivery error</string>

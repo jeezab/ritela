@@ -10,7 +10,7 @@
     <string name="share_once">Перейти к разовой отправке</string>
     <string name="share_request">Предложить обновления</string>
     <string name="share_legacy">Чтобы возобновить обмен, обновите Ritela на обоих устройствах.</string>
-    <string name="share_review">Обновления на паузе. Проверьте поля и даты в разделе «Поделиться данными».</string>
+    <string name="share_review">Обмен на паузе. Проверьте получателя, поля и даты.</string>
     <string name="link_invite">Пригласить по ссылке</string>
     <string name="link_join">Подключиться</string>
     <string name="link_share">Отправить ссылку</string>
@@ -32,4 +32,7 @@
     <string name="share_later">Позже</string>
     <string name="share_review_contact">Проверить · %1$s</string>
     <string name="share_visibility">Скрытие вкладки не останавливает обмен.</string>
+    <string name="journal_customize">Настроить</string>
+    <string name="share_empty">Записей пока нет. Уже можно общаться в чате.</string>
+    <string name="share_updated">Получено %1$s</string>
 </resources>

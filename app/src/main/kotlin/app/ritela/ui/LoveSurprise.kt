@@ -182,7 +182,7 @@ private fun LoveLetter(reducedMotion: Boolean, onDismiss: () -> Unit) {
                     Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())
                         .testTag("love-letter-text"),
                     style = MaterialTheme.typography.bodyLarge.copy(
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = FontFamily.SansSerif,
                         fontStyle = FontStyle.Italic,
                         fontSize = 18.sp,
                         lineHeight = 27.sp

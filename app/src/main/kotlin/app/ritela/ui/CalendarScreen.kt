@@ -764,7 +764,7 @@ fun MonthYearPicker(
     onDismiss: () -> Unit,
     onChoose: (YearMonth) -> Unit
 ) {
-    var year by rememberSaveable { mutableStateOf(initial.year) }
+    var year by rememberSaveable { androidx.compose.runtime.mutableIntStateOf(initial.year) }
     var choosingYear by rememberSaveable { mutableStateOf(false) }
     val list = androidx.compose.foundation.lazy.rememberLazyListState(
         initialFirstVisibleItemIndex = (

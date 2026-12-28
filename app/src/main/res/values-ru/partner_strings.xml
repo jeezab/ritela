@@ -1,8 +1,8 @@
 <resources>
     <string name="partner_title">Партнёр</string>
     <string name="partner_mode">Режим партнёра</string>
-    <string name="partner_show">Показывать раздел «Партнёр»</string>
-    <string name="partner_private">Скрытие вкладки не останавливает обмен. Доступ можно изменить в профиле партнёра.</string>
+    <string name="partner_show">Вкладка «Партнёр»</string>
+    <string name="partner_private">Доступ настраивается в профиле партнёра.</string>
     <string name="partner_empty">Добавьте партнёра и сравните коды проверки на двух телефонах.</string>
 
     <string name="partner_error">Не удалось выполнить действие. Проверьте файл, подтверждённый контакт, устройство и доступ. Данные не заменены без вашего согласия.</string>
@@ -13,7 +13,7 @@
     <string name="partner_linked">Связь подтверждена</string>
     <string name="partner_doodle">Дудл</string>
     <string name="partner_manage">Настройки партнёра</string>
-    <string name="partner_gallery">Наши послания</string>
+    <string name="partner_gallery">Чат</string>
     <string name="partner_received">Получено</string>
     <string name="partner_open_doodle">Открыть дудл</string>
     <string name="partner_identity">Экспорт и восстановление личности</string>

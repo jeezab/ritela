@@ -11,5 +11,5 @@
     <string name="selected_day_ranges">Possible dates</string>
     <string name="selected_day_fertility_guide">The green days are a compact guide around the estimated date, not the full possible fertile range. Unhighlighted days are not guaranteed safe.</string>
     <string name="selected_day_add_record">Add</string>
-    <string name="selected_day_delete_period">Delete period</string>
+    <string name="selected_day_delete_period">Delete entry</string>
 </resources>
