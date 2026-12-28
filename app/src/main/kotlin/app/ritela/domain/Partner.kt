@@ -7,8 +7,20 @@ enum class ShareCategory { PERIODS, FORECASTS, DIARY, SECTIONS, TAGS, SETTINGS }
 data class ShareScope(
     val categories: Set<ShareCategory> = emptySet(),
     val sections: Set<String> = emptySet(),
-    val tags: Map<String, Set<String>> = emptyMap()
+    val tags: Map<String, Set<String>> = emptyMap(),
+    // null identifies a legacy selection, never an approved automatic subscription.
+    val since: Long? = null,
+    val includeCycle: Boolean = false
 ) {
+    fun includes(day: Long) = since == null || day >= since
+    fun withHistory(today: java.time.LocalDate, months: Int, cycle: Boolean): ShareScope {
+        require(months in setOf(0, 1, 3, -1))
+        return copy(
+            since = if (months == -1) -25567L else today.minusMonths(months.toLong()).toEpochDay(),
+            includeCycle = cycle && ShareCategory.FORECASTS in categories
+        )
+    }
+
     fun normalized(): ShareScope = copy(
         sections = if (ShareCategory.SECTIONS in categories) sections else emptySet(),
         tags = if (ShareCategory.TAGS in categories) tags else emptyMap()

@@ -1,5 +1,9 @@
 # Точка продолжения
 
+## 2026-12-28 · Границы доступа 0.5.0
+
+Фиксированная дата начала, отдельное согласие на цикл, проверка области при автоматической отправке и приёме, тихое обновление календаря и статусы чата. Старые автоматические разрешения требуют пересмотра. Проверены formatKotlin, checkKotlin, assembleDebug, lintDebug (6 hints), verify-apk, выбранные тесты RelayRuntime, PartnerReliability, PartnerRefinement, PartnerShareSelection, SyncQueue, PartnerExperience, PartnerControls и 5 сценариев PartnerMessenger, снимки RU/EN. Далее подключить Android к локально проверенному API ссылок. Проверки на двух устройствах пока нет.
+
 ## 2026-12-28 · Сервер приглашений 0.5.0
 
 Локально добавлены страница установки, привязка сертификата 0.4.6 и одноразовые приглашения с отзывом. npm run check, npm test (26/26), npm run build (dry-run), check-workspace.ps1 и git diff --check PASS. Без развёртывания. Следующий шаг — подключить Android и проверить открытие на подписанной сборке.

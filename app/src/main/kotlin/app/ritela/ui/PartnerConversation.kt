@@ -69,6 +69,7 @@ import androidx.compose.ui.unit.sp
 import app.ritela.R
 import app.ritela.data.PartnerCodec
 import app.ritela.data.PartnerMessage
+import app.ritela.data.sync.SyncQueueStatus
 import app.ritela.domain.PartnerContact
 import java.time.Instant
 import java.time.ZoneId
@@ -93,7 +94,7 @@ internal fun conversationMessages(
     identities: Set<String>
 ): List<PartnerMessage> = messages.filter {
     it.identity in identities && it.kind in setOf("DATA", "DOODLE", "SYNC_REQUEST") &&
-        it.body.isNotEmpty() && !it.hiddenFromChat
+        it.body.isNotEmpty() && !it.hiddenFromChat && !it.id.startsWith("sync-update:")
 }
     .distinctBy { it.id }.sortedWith(compareBy<PartnerMessage> { it.received }.thenBy { it.id })
 
@@ -649,7 +650,13 @@ internal fun PartnerMessageBubble(
                         AttachedShare(message, now)
                     } else {
                         Text(
-                            formatter.dataTitle(message.created),
+                            if (message.created ==
+                                message.received
+                            ) {
+                                stringResource(R.string.partner_data)
+                            } else {
+                                formatter.dataTitle(message.created)
+                            },
                             style = MaterialTheme.typography.titleSmall
                         )
                         AttachedShare(message, now)
@@ -661,7 +668,12 @@ internal fun PartnerMessageBubble(
                             Text(stringResource(R.string.partner_view_message))
                         }
                     }
-                    if (message.outgoing && !message.delivered) {
+                    val canRetry = when (delivery?.status) {
+                        null, SyncQueueStatus.BLOCKED -> true
+                        SyncQueueStatus.CANCELLED, SyncQueueStatus.AWAITING_RECEIPT -> false
+                        else -> delivery.problem != null
+                    }
+                    if (message.outgoing && !message.delivered && canRetry) {
                         Button(
                             retry,
                             enabled = enabled,

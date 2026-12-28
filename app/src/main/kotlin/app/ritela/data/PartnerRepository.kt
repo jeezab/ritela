@@ -491,16 +491,8 @@ class PartnerRepository(
         val json = JSONObject().put("scope", PartnerCodec.scope(selection))
         val periods = database.periods().snapshot()
         val history = ShareCategory.PERIODS in selection.categories
-        if (history || ShareCategory.FORECASTS in selection.categories) {
-            val sharedPeriods = if (history) {
-                periods
-            } else {
-                listOfNotNull(
-                    periods.maxByOrNull {
-                        it.startDay
-                    }
-                )
-            }
+        if (history) {
+            val sharedPeriods = periods.filter { selection.includes(it.startDay) }
             json.put(
                 "periods",
                 JSONArray(
@@ -532,11 +524,16 @@ class PartnerRepository(
                             .put("ovulationUpper", it.upperBound.minusDays(10).toEpochDay())
                     }
                 )
-            ).put(
-                "cycleDay",
-                analysis.cycleDay ?: JSONObject.NULL
-            ).put("duration", analysis.periodDuration)
-                .put("phase", cycleSceneState(analysis, LocalDate.now()).phase.name)
+            )
+            if (selection.includeCycle ||
+                (history && periods.any { selection.includes(it.startDay) })
+            ) {
+                json.put(
+                    "cycleDay",
+                    analysis.cycleDay ?: JSONObject.NULL
+                ).put("phase", cycleSceneState(analysis, LocalDate.now()).phase.name)
+            }
+            json.put("duration", analysis.periodDuration)
                 .put("asOf", LocalDate.now().toEpochDay())
                 .put("calculatedAt", System.currentTimeMillis())
                 .put("algorithm", "ritela-local-1")
@@ -553,6 +550,7 @@ class PartnerRepository(
                 "days",
                 JSONArray(
                     database.dayLogs().snapshot().mapNotNull { entity ->
+                        if (!selection.includes(entity.day)) return@mapNotNull null
                         val log = entity.toLog()
                         val filtered = log.journalSelections().mapValues { (section, tags) ->
                             when {
@@ -968,21 +966,8 @@ class PartnerRepository(
             require(bytes.size <= SyncLimits.ENVELOPE_BYTES)
             requireSyncCapabilities(sender.id, device.id)
             automaticIncoming?.invoke(sender.id, device.id, content)
-            val before = database.syncReceive().state(sender.id)
+            // The live projection is separate from the conversation.
             syncApply.receive(id, sender.id, device.id, bytes, content, now())
-            val after = database.syncReceive().state(sender.id)
-            if (after != null && after != before) {
-                val updateId = "sync-update:${sender.id}:" +
-                    "${after.generation}:${after.epoch}:${after.sequence}"
-                if (dao.message(updateId) == null) {
-                    dao.insert(
-                        PartnerMessage(
-                            updateId, sender.id, device.id, false, "DATA",
-                            created, now(), after.snapshot, "", delivered = true
-                        )
-                    )
-                }
-            }
         }
         if (kind == "DOODLE") PartnerCodec.doodle(content)
         if (kind == "DATA") validateData(content)

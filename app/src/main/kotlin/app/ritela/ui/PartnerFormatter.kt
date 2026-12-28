@@ -57,17 +57,9 @@ class PartnerFormatter(private val resources: Resources) {
         }
         val status = resources.getString(
             when {
-                message.opened -> R.string.partner_opened
-
-                message.delivered -> if (delivery !=
-                    null
-                ) {
-                    R.string.partner_received_status
-                } else {
-                    R.string.partner_delivered
-                }
-
                 !message.outgoing -> R.string.partner_received_status
+
+                message.delivered -> R.string.partner_delivered
 
                 delivery?.status == app.ritela.data.sync.SyncQueueStatus.CANCELLED ->
                     R.string.sync_cancelled
@@ -117,7 +109,6 @@ class PartnerFormatter(private val resources: Resources) {
         )
         val status = resources.getString(
             when {
-                message.opened -> R.string.partner_opened
                 message.delivered -> R.string.partner_delivered
                 !message.outgoing -> R.string.partner_received_status
                 else -> R.string.partner_wait_send

@@ -385,6 +385,61 @@ class RelayRuntimeTest {
             }
         }
 
+    @Test fun historyLimitAppliesBeforeAndAfterApproval() = runBlocking {
+        val server = Server()
+        Phone(server).use { a ->
+            Phone(server).use { b ->
+                setup(a, b)
+                val day = LocalDate.now()
+                val scope = ShareScope(
+                    setOf(ShareCategory.SECTIONS),
+                    setOf("note")
+                ).withHistory(day, 0, false)
+                assertEquals(scope, PartnerCodec.scope(PartnerCodec.scope(scope)))
+                suspend fun save(daysAgo: Long, text: String) {
+                    a.db.dayLogs().save(
+                        DayLogEntity.from(DayLog(day.minusDays(daysAgo), note = text))
+                    )
+                }
+                save(1, "OLDER_FIXTURE")
+                save(0, "TODAY_FIXTURE")
+                val preview = a.partner.preview(scope)
+                assertEquals(1, preview.getJSONArray("days").length())
+                assertFalse(preview.toString().contains("OLDER_FIXTURE"))
+                assertEquals(
+                    2,
+                    a.partner.preview(
+                        scope.withHistory(day, 1, false)
+                    ).getJSONArray("days").length()
+                )
+                a.automatic.enable(b.local.identityId, b.local.deviceId, scope)
+                a.runtime.runOnce()
+                b.runtime.runOnce()
+                val request = b.partner.messages.first().single { it.kind == "SYNC_REQUEST" }
+                assertFalse(request.body.contains("TODAY_FIXTURE"))
+                assertNull(b.db.syncReceive().state(a.local.identityId))
+                b.automatic.approve(request.id)
+                b.runtime.runOnce()
+                a.runtime.runOnce()
+                b.runtime.runOnce()
+                suspend fun snapshot() = b.partner.messages.first().single {
+                    it.kind ==
+                        "SYNC_PROJECTION"
+                }.body
+                assertTrue(snapshot().contains("TODAY_FIXTURE"))
+                assertFalse(snapshot().contains("OLDER_FIXTURE"))
+                save(1, "OLDER_EDIT")
+                save(0, "TODAY_EDIT")
+                repeat(2) {
+                    a.runtime.runOnce()
+                    b.runtime.runOnce()
+                }
+                assertTrue(snapshot().contains("TODAY_EDIT"))
+                assertFalse(snapshot().contains("OLDER_EDIT"))
+            }
+        }
+    }
+
     @Test fun plainChatNeverSendsJournalNotesOrChangesSharingPermissions() = runBlocking {
         val server = Server()
         Phone(server).use { a ->
@@ -532,7 +587,7 @@ class RelayRuntimeTest {
                 a.db.dayLogs().save(
                     DayLogEntity.from(DayLog(LocalDate.ofEpochDay(10), note = "DELAYED"))
                 )
-                a.automatic.enable(b.local.identityId, b.local.deviceId, selection)
+                a.automatic.enable(b.local.identityId, b.local.deviceId, selection.copy(since = 0))
                 a.runtime.runOnce()
                 b.runtime.runOnce()
                 val request = b.db.partner().controls(
@@ -615,7 +670,8 @@ class RelayRuntimeTest {
                             ShareCategory.FORECASTS,
                             ShareCategory.SECTIONS
                         ),
-                        sections = setOf("note")
+                        sections = setOf("note"),
+                        since = 0
                     )
                 )
                 a.runtime.runOnce()
@@ -689,7 +745,7 @@ class RelayRuntimeTest {
                         )
                     )
                 )
-                a.automatic.enable(b.local.identityId, b.local.deviceId, selection)
+                a.automatic.enable(b.local.identityId, b.local.deviceId, selection.copy(since = 0))
                 a.runtime.runOnce()
                 assertEquals(
                     0,
@@ -760,7 +816,7 @@ class RelayRuntimeTest {
                 assertTrue(updated.contains("UPDATED"))
                 assertFalse(updated.contains("NEW_PRIVATE_VALUE"))
                 assertEquals(
-                    2,
+                    0,
                     b.db.partner().history(a.local.identityId).count {
                         it.id.startsWith("sync-update:")
                     }
@@ -798,7 +854,7 @@ class RelayRuntimeTest {
                     ).getJSONArray("days").length()
                 )
                 assertEquals(
-                    3,
+                    0,
                     b.db.partner().history(a.local.identityId).count {
                         it.id.startsWith("sync-update:")
                     }
@@ -866,11 +922,11 @@ class RelayRuntimeTest {
                     )
                     a.runtime.runOnce()
                     b.runtime.runOnce()
-                    val opened = b.partner.openDoodle(doodle.id)
-                    assertNotNull(opened)
+                    val opened = b.partner.openDoodle(doodle.id, reply = false)
+                    assertNull(opened)
                     b.runtime.runOnce()
                     a.runtime.runOnce()
-                    assertTrue(a.partner.retry(doodle.id).opened)
+                    assertFalse(a.partner.retry(doodle.id).opened)
                     assertEquals(0, a.db.syncState().links().single().automaticEnabled)
                     assertEquals("UNINITIALIZED", a.db.syncState().authorities().single().state)
                     val secret = server.routes.values.first().capability
@@ -1092,7 +1148,7 @@ class RelayRuntimeTest {
         }
     }
 
-    @Test fun recordOutboxAppliesBeforeE2eReceipt() = runBlocking {
+    @Test fun legacyOutboxWaitsForNewConsent() = runBlocking {
         val server = Server()
         Phone(server).use { a ->
             Phone(server).use { b ->
@@ -1131,8 +1187,40 @@ class RelayRuntimeTest {
                     SyncPreparation.ENQUEUED,
                     queue.prepare(b.local.identityId, b.local.deviceId)
                 )
+                val legacy = a.db.syncQueue().packets().single().packetId
+                assertFalse(a.automatic.authorized(legacy))
+                a.runtime.runOnce()
+                assertFalse(server.uploadQueries.containsKey(legacy))
+            }
+        }
+    }
+
+    @Test fun approvedOutboxAppliesBeforeE2eReceipt() = runBlocking {
+        val server = Server()
+        Phone(server).use { a ->
+            Phone(server).use { b ->
+                setup(a, b)
+                a.db.dayLogs().save(
+                    DayLogEntity.from(
+                        DayLog(LocalDate.ofEpochDay(10), note = "SYNTHETIC_SYNC_NOTE")
+                    )
+                )
+                val scope =
+                    ShareScope(
+                        setOf(ShareCategory.PERIODS, ShareCategory.SECTIONS),
+                        setOf("note"),
+                        since = 0
+                    )
+                a.automatic.enable(b.local.identityId, b.local.deviceId, scope)
+                val queue = SyncQueueRepository(a.db, SyncPacketEncoder(a.partner::encodeSyncDraft))
                 val id = a.db.syncQueue().packets().single().packetId
-                assertEquals(RelayRun.SUCCESS, a.runtime.runOnce())
+                a.runtime.runOnce()
+                b.runtime.runOnce()
+                val request = b.partner.messages.first().single { it.kind == "SYNC_REQUEST" }
+                b.automatic.approve(request.id)
+                b.runtime.runOnce()
+                a.runtime.runOnce()
+                a.runtime.runOnce()
                 assertEquals("STORED", a.db.syncQueue().packets().single().state)
                 assertFalse(a.db.partner().message(id)!!.delivered)
                 assertEquals(RelayRun.MORE, b.runtime.runOnce())

@@ -86,7 +86,8 @@ fun partnerDataMessage(messages: List<PartnerMessage>, identities: Set<String>):
     return (
         projections + messages.filter {
             !it.outgoing && it.identity in identities &&
-                it.kind == "DATA" && it.identity !in synchronized && it.body.isNotEmpty()
+                it.kind == "DATA" && it.identity !in synchronized && it.body.isNotEmpty() &&
+                !PartnerCodec.isChatBody(JSONObject(it.body))
         }
         ).maxByOrNull { it.received }
 }

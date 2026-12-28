@@ -15,7 +15,7 @@ internal data class ProjectedChange(
 )
 
 /** Projects only the frozen explicit scope. No receiver-side prediction or broad diary grant. */
-class ShareProjector(private val forecasts: (suspend () -> JSONObject)? = null) {
+class ShareProjector(private val forecasts: (suspend (ShareScope) -> JSONObject)? = null) {
     internal suspend fun project(
         rows: List<SyncChangeRow>,
         scope: ShareScope,
@@ -28,10 +28,22 @@ class ShareProjector(private val forecasts: (suspend () -> JSONObject)? = null) 
         val result = rows.mapNotNull { row ->
             val body: String? = when {
                 row.entityType == "PERIOD" && ShareCategory.PERIODS in scope.categories ->
-                    if (row.deleted) null else canonicalJson(JSONObject(row.payload))
+                    if (row.deleted) {
+                        null
+                    } else {
+                        JSONObject(row.payload).takeIf {
+                            scope.includes(it.getLong("start"))
+                        }?.let(::canonicalJson)
+                    }
 
                 row.entityType == "DAY" && diary ->
-                    if (row.deleted) null else day(JSONObject(row.payload), scope)
+                    if (row.deleted ||
+                        !scope.includes(row.entityKey.toLong())
+                    ) {
+                        null
+                    } else {
+                        day(JSONObject(row.payload), scope)
+                    }
 
                 row.entityType == "LAYOUT" && diary -> labels(row.payload, scope)
 
@@ -44,15 +56,25 @@ class ShareProjector(private val forecasts: (suspend () -> JSONObject)? = null) 
         ) {
             // The provider must use the owner's existing FORECASTS-only preview in one DB snapshot.
             val snapshot =
-                forecasts?.invoke() ?: throw SyncPreparationException("FORECAST_UNAVAILABLE")
+                forecasts?.invoke(scope) ?: throw SyncPreparationException("FORECAST_UNAVAILABLE")
             val projected = JSONObject()
             for (key in listOf(
-                "periods", "forecasts", "cycleDay", "duration", "phase", "asOf", "calculatedAt",
-                "algorithm", "cycleLength"
+                "forecasts",
+                "cycleDay",
+                "duration",
+                "phase",
+                "asOf",
+                "calculatedAt",
+                "algorithm",
+                "cycleLength"
             )) {
+                if (key in setOf("cycleDay", "phase") && !scope.includeCycle &&
+                    ShareCategory.PERIODS !in scope.categories
+                ) {
+                    continue
+                }
                 if (snapshot.has(key)) projected.put(key, snapshot.get(key))
             }
-            require((projected.optJSONArray("periods")?.length() ?: 0) <= 1)
             result += ProjectedChange(
                 "FORECAST",
                 "current",

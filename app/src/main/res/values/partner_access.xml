@@ -1,0 +1,14 @@
+<resources>
+    <string name="share_history">History · %1$s</string>
+    <string name="share_today">From today</string>
+    <string name="share_month">Last month</string>
+    <string name="share_quarter">Last three months</string>
+    <string name="share_all">All history</string>
+    <string name="share_since">From %1$s</string>
+    <string name="share_current">Show current cycle</string>
+    <string name="share_current_hint">The cycle day and estimated phase reveal when this cycle started.</string>
+    <string name="share_once">Switch to a one-time share</string>
+    <string name="share_request">Request access to send updates</string>
+    <string name="share_legacy">Update both devices to resume sharing.</string>
+    <string name="share_review">Updates paused. Review the fields and dates in Share data.</string>
+</resources>

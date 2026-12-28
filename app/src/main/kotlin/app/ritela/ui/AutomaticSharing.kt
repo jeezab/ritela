@@ -38,6 +38,20 @@ internal fun AutomaticApproval(message: PartnerMessage) {
     var error by remember { mutableStateOf(false) }
     Text(stringResource(R.string.sync_auto_request), style = MaterialTheme.typography.titleMedium)
     Text(formatter.access(selection))
+    if (selection.since == null) {
+        Text(stringResource(R.string.share_legacy))
+        return
+    }
+    Text(
+        if (selection.since ==
+            -25567L
+        ) {
+            stringResource(R.string.share_all)
+        } else {
+            stringResource(R.string.share_since, formatter.date(selection.since))
+        }
+    )
+    if (selection.includeCycle) Text(stringResource(R.string.share_current))
     if (selection.tags.isNotEmpty() || selection.sections.isNotEmpty()) {
         Text(
             stringResource(
@@ -100,12 +114,47 @@ internal fun AutomaticApproval(message: PartnerMessage) {
 internal fun AutomaticSharingControls(peer: String, device: String) {
     val session = LocalProfileSession.current ?: return
     val links by session.automaticSync.links.collectAsStateWithLifecycle(initialValue = emptyList())
-    val enabled = links.any {
+    val link = links.firstOrNull {
         it.peerIdentity == peer && it.peerDevice == device &&
             it.automaticEnabled == 1
     }
-    if (enabled) {
-        Text(stringResource(R.string.sync_auto_active))
+    if (link != null) {
+        val scope = link.scopeJson?.let { PartnerCodec.scope(JSONObject(it)) }
+        val formatter = PartnerFormatter(LocalResources.current)
+        if (scope?.since == null) {
+            Text(stringResource(R.string.share_review))
+        } else {
+            val messages by session.partner.messages.collectAsStateWithLifecycle(
+                initialValue = emptyList()
+            )
+            val request = messages.firstOrNull {
+                it.identity == peer && it.device == device &&
+                    it.outgoing &&
+                    it.kind == "SYNC_REQUEST" &&
+                    JSONObject(it.body).getJSONObject("authorRequest").optLong("epoch") ==
+                    link.scopeEpoch
+            }
+            val approved = request?.let {
+                remember(session, it.id) {
+                    session.automaticSync.approval(it.id)
+                }.collectAsStateWithLifecycle(initialValue = false).value
+            } == true
+            Text(
+                stringResource(
+                    if (approved) R.string.sync_auto_active else R.string.sync_auto_waiting
+                )
+            )
+            Text(formatter.access(scope))
+            Text(
+                if (scope.since ==
+                    -25567L
+                ) {
+                    stringResource(R.string.share_all)
+                } else {
+                    stringResource(R.string.share_since, formatter.date(scope.since))
+                }
+            )
+        }
         OutlinedButton(
             onClick = {
                 session.partnerModel.run { session.automaticSync.pause(peer, device) }

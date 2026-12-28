@@ -7,8 +7,8 @@
     <string name="partner_mode_hint">You can change modes at any time. Your records will be kept.</string>
     <string name="partner_cycle_category">Period history</string>
     <string name="partner_forecast_category">Forecasts and phases</string>
-    <string name="partner_periods_hint">All records up to and including the latest entry</string>
-    <string name="partner_forecasts_hint">Latest entry, calculated dates and ranges for the next 12 months</string>
+    <string name="partner_periods_hint">Recorded dates within the selected range</string>
+    <string name="partner_forecasts_hint">Estimated dates and ranges only</string>
     <string name="partner_snapshot_hint">As of %1$s</string>
     <string name="partner_calendar_view">View calendar</string>
     <string name="partner_received_status">Received</string>

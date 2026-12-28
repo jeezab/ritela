@@ -1,0 +1,14 @@
+<resources>
+    <string name="share_history">История · %1$s</string>
+    <string name="share_today">С сегодняшнего дня</string>
+    <string name="share_month">Последний месяц</string>
+    <string name="share_quarter">Последние три месяца</string>
+    <string name="share_all">Вся история</string>
+    <string name="share_since">С %1$s</string>
+    <string name="share_current">Показывать текущий цикл</string>
+    <string name="share_current_hint">По дню цикла и расчётной фазе можно определить дату начала цикла.</string>
+    <string name="share_once">Перейти к разовой отправке</string>
+    <string name="share_request">Предложить обновления</string>
+    <string name="share_legacy">Чтобы возобновить обмен, обновите Ritela на обоих устройствах.</string>
+    <string name="share_review">Обновления на паузе. Проверьте поля и даты в разделе «Поделиться данными».</string>
+</resources>

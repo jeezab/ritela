@@ -56,12 +56,32 @@ class AutomaticSync(
     private fun queue() = SyncQueueRepository(
         database,
         SyncPacketEncoder(partner::encodeSyncDraft),
-        ShareProjector { partner.preview(ShareScope(setOf(ShareCategory.FORECASTS))) }
+        ShareProjector { scope ->
+            partner.preview(
+                scope.copy(
+                    sections = emptySet(),
+                    tags = emptyMap(),
+                    categories = scope.categories.intersect(
+                        setOf(ShareCategory.PERIODS, ShareCategory.FORECASTS)
+                    )
+                )
+            )
+        }
     )
 
     suspend fun enable(peer: String, device: String, selection: ShareScope) =
         controlsMutex.withLock {
-            enableInternal(peer, device, selection)
+            enableInternal(
+                peer,
+                device,
+                if (selection.since !=
+                    null
+                ) {
+                    selection
+                } else {
+                    selection.withHistory(java.time.LocalDate.now(), 0, false)
+                }
+            )
         }
 
     private suspend fun enableInternal(peer: String, device: String, selection: ShareScope) {
@@ -156,6 +176,7 @@ class AutomaticSync(
         }
         require(request.getString("context") == context(message.identity, message.device))
         val scope = PartnerCodec.scope(request.getJSONObject("scope"))
+        require(scope.since != null)
         require(
             scope == scope.normalized() && scope.categories.isNotEmpty() &&
                 scope.sections.all { it == "note" }
@@ -221,7 +242,7 @@ class AutomaticSync(
         if (!runtime.registered()) return
         for (link in database.syncState().links().filter {
             it.automaticEnabled == 1 &&
-                it.scopeJson != null
+                it.scopeJson != null && JSONObject(it.scopeJson).has("since")
         }) {
             if (!approved(link.peerIdentity, link.peerDevice, link.scopeEpoch)) continue
             if (!runtime.linked(link.peerIdentity, link.peerDevice)) continue
@@ -234,7 +255,7 @@ class AutomaticSync(
         val packet = database.syncQueue().packet(id) ?: return false
         val requests = database.partner().controls(packet.peerIdentity, packet.peerDevice, true)
             .any { JSONObject(it.body).has("authorRequest") }
-        return !requests || approved(packet.peerIdentity, packet.peerDevice, packet.scopeEpoch)
+        return requests && approved(packet.peerIdentity, packet.peerDevice, packet.scopeEpoch)
     }
 
     private suspend fun approved(peer: String, device: String, epoch: Long): Boolean {
@@ -252,7 +273,7 @@ class AutomaticSync(
             }
                 ?: return false
         if (link.automaticEnabled != 1 || link.scopeEpoch != epoch ||
-            link.scopeJson == null
+            link.scopeJson == null || !JSONObject(link.scopeJson).has("since")
         ) {
             return false
         }
@@ -276,14 +297,15 @@ class AutomaticSync(
         val approvals = database.partner().controls(peer, device, true).mapNotNull {
             JSONObject(it.body).optJSONObject("authorApproval")
         }
-        if (approvals.isEmpty()) return
+        require(approvals.isNotEmpty())
+        require(content.getJSONObject("scope").has("since"))
         val approval = approvals.firstOrNull { it.optString("context") == context(peer, device) }
         require(
             approval != null && approval.getLong("epoch") == content.getLong("epoch") &&
                 approval.getString("grant") == content.getString("grant") &&
                 PartnerCodec.scope(
                     approval.getJSONObject("scope")
-                ).permits(PartnerCodec.scope(content.getJSONObject("scope")))
+                ) == PartnerCodec.scope(content.getJSONObject("scope"))
         )
     }
 
@@ -299,6 +321,14 @@ class AutomaticSync(
                     JSONObject(it.body).has("authorRequest")
                 }.take(4)) {
                     if (isApproved(message.id)) continue
+                    if (!JSONObject(
+                            message.body
+                        ).getJSONObject(
+                            "authorRequest"
+                        ).getJSONObject("scope").has("since")
+                    ) {
+                        continue
+                    }
                     val request = JSONObject(message.body).getJSONObject("authorRequest")
                     val grant = SyncEnvelopeCodec.digest(request.getString("grant").toByteArray())
                     val allowed = database.partner().controls(peer.id, device.id, true).any { old ->
@@ -322,7 +352,7 @@ class AutomaticSync(
         if (authority?.state != "ACTIVE" || authority.generation != 1L) return@withLock progress
         for (link in database.syncState().links().filter {
             it.automaticEnabled == 1 &&
-                it.scopeJson != null
+                it.scopeJson != null && JSONObject(it.scopeJson).has("since")
         }) {
             val peer = link.peerIdentity
             val device = link.peerDevice

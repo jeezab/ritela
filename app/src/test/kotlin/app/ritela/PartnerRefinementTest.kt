@@ -142,6 +142,11 @@ class PartnerRefinementTest {
             message("opened", "OPENED", 3),
             message("old", "DATA", 4),
             message("latest", "DATA", 5),
+            message(
+                "chat",
+                "DATA",
+                7
+            ).copy(body = app.ritela.data.PartnerCodec.chatBody("Hello").toString()),
             message("own", "DATA", 6, true)
         )
         assertEquals(listOf("doodle"), partnerDoodles(messages, setOf("a")).map { it.id })
@@ -205,11 +210,9 @@ class PartnerRefinementTest {
             val packet = sender.prepareData(b.identityId, b.deviceId, scope)
             val received = JSONObject(receiver.receive(packet.envelope.toByteArray()).message.body)
             assertTrue(received.getJSONArray("forecasts").length() > 16)
-            assertEquals(1, received.getJSONArray("periods").length())
-            assertEquals(
-                today.minusDays(7).toEpochDay(),
-                received.getJSONArray("periods").getJSONObject(0).getLong("start")
-            )
+            assertFalse(received.has("periods"))
+            assertFalse(received.has("cycleDay"))
+            assertFalse(received.has("phase"))
             val history = sender.preview(ShareScope(setOf(ShareCategory.PERIODS)))
             assertEquals(9, history.getJSONArray("periods").length())
             assertFalse(history.has("forecasts"))

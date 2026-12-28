@@ -30,14 +30,25 @@ object PartnerCodec {
                 JSONObject().apply {
                     scope.tags.forEach { (id, tags) -> put(id, JSONArray(tags.toList())) }
                 }
-            )
+            ).apply {
+                scope.since?.let { put("since", it).put("includeCycle", scope.includeCycle) }
+            }
     fun scope(json: JSONObject): ShareScope = ShareScope(
         strings(json.getJSONArray("categories")).map(ShareCategory::valueOf).toSet(),
         strings(json.getJSONArray("sections")).toSet(),
         json.getJSONObject("tags").let { tags ->
             tags.keys().asSequence().associateWith { strings(tags.getJSONArray(it)).toSet() }
-        }
+        },
+        since = if (json.has("since")) {
+            json.getLong("since").also {
+                require(it in -25567L..376199L)
+            }
+        } else {
+            null
+        },
+        includeCycle = json.has("since") && json.optBoolean("includeCycle")
     ).also {
+        require(!it.includeCycle || ShareCategory.FORECASTS in it.categories)
         require(
             it.sections.size <= 64 && it.tags.size <= 64 &&
                 it.tags.values.all { tags -> tags.size <= 64 }

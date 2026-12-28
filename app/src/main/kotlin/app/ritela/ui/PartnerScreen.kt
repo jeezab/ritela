@@ -363,7 +363,7 @@ fun PartnerScreen(padding: PaddingValues) {
                             model.run {
                                 model.repository.openDoodle(
                                     message.id,
-                                    reply = session.relay.linked(message.identity, message.device)
+                                    reply = false
                                 )
                             }
                         }
@@ -551,23 +551,23 @@ fun PartnerScreen(padding: PaddingValues) {
                     targetIdentity = source.id,
                     targetDevice = device.id
                 ) { share ->
-                    prepareSend {
-                        val prepared = model.repository.confirmData(
-                            source.id,
-                            device.id,
-                            share.scope,
-                            share.note,
-                            share.doodle
-                        )
-                        if (share.automatic) {
-                            session.automaticSync.enable(
+                    if (share.automatic) {
+                        model.run {
+                            session.automaticSync.enable(source.id, device.id, share.scope)
+                            session.syncNow(retry = true)
+                        }
+                    } else {
+                        prepareSend {
+                            val prepared = model.repository.confirmData(
                                 source.id,
                                 device.id,
-                                share.scope
+                                share.scope,
+                                share.note,
+                                share.doodle
                             )
+                            share.savedDoodleId?.let { session.savedDoodles.use(it) }
+                            prepared
                         }
-                        share.savedDoodleId?.let { session.savedDoodles.use(it) }
-                        prepared
                     }
                     sharing = false
                 }

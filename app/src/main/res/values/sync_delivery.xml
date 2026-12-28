@@ -2,7 +2,7 @@
     <string name="sync_problem_route">The connection is incomplete or expired. Exchange an updated invitation with this contact.</string>
     <string name="sync_connection_steps">Enable sync on both phones, send one invitation and compare codes before connecting. You choose what to share separately.</string>
     <string name="sync_auto_enable">Automatically update this selection</string>
-    <string name="sync_auto_consent">Send this package and allow future changes to the selected fields for this recipient. New fields stay private. The recipient approves updates once in the chat. You can stop updates in the contact details.</string>
+    <string name="sync_auto_consent">Updates start after your partner agrees. Send messages and drawings separately.</string>
     <string name="sync_auto_request">Request for automatic updates</string>
     <string name="sync_auto_waiting">Waiting for the recipient to allow these updates in their chat.</string>
     <string name="sync_auto_fields">Selected diary fields: %1$d</string>
@@ -12,7 +12,7 @@
     <string name="sync_auto_active">Selected fields for automatic updates</string>
     <string name="sync_auto_pause">Stop automatic updates</string>
     <string name="sync_chat_queued">Queued</string>
-    <string name="sync_chat_stored">Accepted by server</string>
+    <string name="sync_chat_stored">Sent</string>
     <string name="sync_chat_error">Delivery error</string>
     <string name="sync_chat_retry">Retry delivery</string>
     <string name="sync_problem_network">No connection. Delivery will retry when the network returns.</string>

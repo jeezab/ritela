@@ -2,7 +2,7 @@
     <string name="partner_title">Partner</string>
     <string name="partner_mode">Partner mode</string>
     <string name="partner_show">Show Partner section</string>
-    <string name="partner_private">Nothing is shared automatically. Your own records remain on this device.</string>
+    <string name="partner_private">Hiding this tab does not stop sharing. Manage access in the contact profile.</string>
     <string name="partner_empty">Add your partner and compare the verification codes on both phones.</string>
 
     <string name="partner_error">Could not complete this action. Check the file, verified contact, device and permissions. Nothing was silently replaced.</string>
@@ -59,7 +59,6 @@
     <string name="partner_no_access">Personal data access is closed</string>
     <string name="partner_comparison">Devices: %1$d · messages: %2$d</string>
     <string name="partner_data">Shared data</string>
-    <string name="partner_opened">Opened</string>
     <string name="partner_delivered">Delivered</string>
     <string name="partner_summary">Periods: %1$d · forecasts: %2$d · diary days: %3$d</string>
     <string name="partner_periods">Periods and history</string>

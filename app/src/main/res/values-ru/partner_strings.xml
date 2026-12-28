@@ -2,7 +2,7 @@
     <string name="partner_title">Партнёр</string>
     <string name="partner_mode">Режим партнёра</string>
     <string name="partner_show">Показывать раздел «Партнёр»</string>
-    <string name="partner_private">Ничего не передаётся автоматически. Ваши записи остаются на этом устройстве.</string>
+    <string name="partner_private">Скрытие вкладки не останавливает обмен. Доступ можно изменить в профиле партнёра.</string>
     <string name="partner_empty">Добавьте партнёра и сравните коды проверки на двух телефонах.</string>
 
     <string name="partner_error">Не удалось выполнить действие. Проверьте файл, подтверждённый контакт, устройство и доступ. Данные не заменены без вашего согласия.</string>
@@ -59,7 +59,6 @@
     <string name="partner_no_access">Доступ к личным данным закрыт</string>
     <string name="partner_comparison">Устройства: %1$d · сообщения: %2$d</string>
     <string name="partner_data">Переданные данные</string>
-    <string name="partner_opened">Открыто</string>
     <string name="partner_delivered">Доставлено</string>
     <string name="partner_summary">Месячные: %1$d · прогнозы: %2$d · дни дневника: %3$d</string>
     <string name="partner_periods">Месячные и история</string>

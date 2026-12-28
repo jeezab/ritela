@@ -46,7 +46,7 @@ internal fun PartnerHome(padding: PaddingValues, calendar: () -> Unit, messagesP
     val messages by session.partnerModel.messages.collectAsStateWithLifecycle()
     val preferences by session.partnerPreferences.mode.collectAsStateWithLifecycle()
     val contact = directory.contacts.firstOrNull { it.id == preferences.homeSelected }
-        ?: directory.contacts.firstOrNull()
+        ?: directory.contacts.singleOrNull()?.takeIf { preferences.homeSelected == null }
     val message = contact?.let { partnerDataMessage(messages, it.identities) }
     val snapshot = remember(message?.body) { message?.let { PartnerSnapshot(JSONObject(it.body)) } }
     PartnerHomeContent(padding, directory.contacts, contact, snapshot, {
@@ -73,7 +73,7 @@ internal fun PartnerHomeContent(
         ) {
             androidx.compose.foundation.layout.Box {
                 val name = contact?.name ?: stringResource(R.string.partner_title)
-                if (contacts.size > 1) {
+                if (contacts.size > 1 || (contact == null && contacts.isNotEmpty())) {
                     TextButton(
                         { choosing = true },
                         modifier = Modifier.testTag("partner-home-selector")
@@ -179,7 +179,7 @@ internal fun PartnerCalendarPage(padding: PaddingValues) {
     val messages by session.partnerModel.messages.collectAsStateWithLifecycle()
     val preferences by session.partnerPreferences.mode.collectAsStateWithLifecycle()
     val contact = directory.contacts.firstOrNull { it.id == preferences.homeSelected }
-        ?: directory.contacts.firstOrNull()
+        ?: directory.contacts.singleOrNull()?.takeIf { preferences.homeSelected == null }
     val message = contact?.let { partnerDataMessage(messages, it.identities) }
     val snapshot =
         remember(message?.body) {
@@ -190,6 +190,13 @@ internal fun PartnerCalendarPage(padding: PaddingValues) {
             Column(
                 Modifier.fillMaxSize().background(HomeColors.background).padding(padding)
             ) {
+                contact?.let {
+                    Text(
+                        it.name,
+                        Modifier.padding(horizontal = HomeSpacing.gutter),
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                }
                 PartnerReceivedCalendar(snapshot, Modifier.weight(1f))
             }
         }

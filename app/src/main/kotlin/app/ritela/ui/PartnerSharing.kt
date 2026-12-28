@@ -79,7 +79,11 @@ internal fun PartnerScopeDialog(
     var selected by remember(initial) {
         mutableStateOf(PartnerSharing.current(initial, layout))
     }
-    val chosen = PartnerSharing.current(selected, layout)
+    val today = remember { java.time.LocalDate.now() }
+    var months by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    var includeCycle by remember { mutableStateOf(false) }
+    var historyExpanded by remember { mutableStateOf(false) }
+    val chosen = PartnerSharing.current(selected, layout).withHistory(today, months, includeCycle)
     var diaryExpanded by remember { mutableStateOf(false) }
     var summary by remember { mutableStateOf("") }
     var ready by remember { mutableStateOf(false) }
@@ -290,6 +294,56 @@ internal fun PartnerScopeDialog(
                         )
                         Text(summary)
                     }
+                    val ranges = listOf(
+                        0 to R.string.share_today,
+                        1 to R.string.share_month,
+                        3 to R.string.share_quarter,
+                        -1 to R.string.share_all
+                    )
+                    TextButton({
+                        historyExpanded = !historyExpanded
+                    }, Modifier.testTag("share-history")) {
+                        Text(
+                            stringResource(
+                                R.string.share_history,
+                                stringResource(
+                                    ranges.single {
+                                        it.first ==
+                                            months
+                                    }.second
+                                )
+                            )
+                        )
+                    }
+                    if (historyExpanded) {
+                        ranges.forEach { (count, label) ->
+                            TextButton({
+                                months = count
+                                historyExpanded = false
+                            }, Modifier.testTag("share-months-$count")) {
+                                Text(stringResource(label))
+                            }
+                        }
+                    }
+                    if (months !=
+                        -1
+                    ) {
+                        Text(
+                            stringResource(
+                                R.string.share_since,
+                                formatter.date(requireNotNull(chosen.since))
+                            )
+                        )
+                    }
+                    if (ShareCategory.FORECASTS in selected.categories) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Switch(includeCycle, {
+                                includeCycle = it
+                            }, Modifier.testTag("share-current"))
+                            Text(stringResource(R.string.share_current), Modifier.weight(1f))
+                        }
+                        if (includeCycle) Text(stringResource(R.string.share_current_hint))
+                    }
                     if (internetReady) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Switch(
@@ -298,9 +352,16 @@ internal fun PartnerScopeDialog(
                                     automatic = it
                                 },
                                 Modifier.testTag("sync-auto-enable"),
-                                enabled = selected.categories.isNotEmpty()
+                                enabled =
+                                    selected.categories.isNotEmpty() && note.isBlank() &&
+                                        attached == null
                             )
                             Text(stringResource(R.string.sync_auto_enable), Modifier.weight(1f))
+                        }
+                        if (automatic && (note.isNotBlank() || attached != null)) {
+                            TextButton({
+                                automatic = false
+                            }) { Text(stringResource(R.string.share_once)) }
                         }
                         Text(
                             stringResource(R.string.sync_auto_consent),
@@ -323,9 +384,16 @@ internal fun PartnerScopeDialog(
                             )
                         },
                         enabled =
-                            ready && maximum.permits(selected) && selected.categories.isNotEmpty()
+                            ready && maximum.permits(
+                                selected
+                            ) && selected.categories.isNotEmpty() &&
+                                (!automatic || (note.isBlank() && attached == null))
                     ) {
-                        Text(stringResource(R.string.partner_prepare))
+                        Text(
+                            stringResource(
+                                if (automatic) R.string.share_request else R.string.partner_prepare
+                            )
+                        )
                     }
                 }
             }

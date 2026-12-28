@@ -90,6 +90,6 @@ object PartnerSharing {
                 setOf(ShareCategory.DIARY, ShareCategory.SECTIONS, ShareCategory.TAGS)
         if (sections.isNotEmpty()) categories = categories + ShareCategory.SECTIONS
         if (nonempty.isNotEmpty()) categories = categories + ShareCategory.TAGS
-        return ShareScope(categories, sections, nonempty)
+        return scope.copy(categories = categories, sections = sections, tags = nonempty)
     }
 }
