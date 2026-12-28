@@ -96,7 +96,11 @@ jobs:
           if gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft > "$RUNNER_TEMP/release-is-draft"; then
             test "$(cat "$RUNNER_TEMP/release-is-draft")" = true
           else
-            gh release create "$RELEASE_TAG" --verify-tag --title "Ritela ${RELEASE_TAG#v}" --generate-notes --draft
+            notes=(--generate-notes)
+            if [[ -f "docs/releases/$RELEASE_TAG.md" ]]; then
+              notes=(--notes-file "docs/releases/$RELEASE_TAG.md")
+            fi
+            gh release create "$RELEASE_TAG" --verify-tag --title "Ritela ${RELEASE_TAG#v}" "${notes[@]}" --draft
           fi
           gh release upload "$RELEASE_TAG" app/build/distribution/*.apk app/build/distribution/*.sha256 --clobber
           gh release edit "$RELEASE_TAG" --draft=false --latest

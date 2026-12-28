@@ -214,6 +214,7 @@ Home orbit 2026-10-08: `ui/OrbitGeometry.kt` — один замкнутый Pat
 | `app/src/test/kotlin/app/ritela/` | JVM/Compose тесты и render checks |
 | `.github/workflows/android.yml` | Проверки, debug APK, checksum и отчёты |
 | `.github/workflows/release.yml` | Подписанный APK по тегу, проверки и GitHub Release для Obtainium |
+| `docs/releases/<тег>.md` | Необязательный текст GitHub Release для конкретной версии |
 | `version.properties` | Единая версия приложения; versionCode вычисляется из SemVer |
 | `scripts/release.py`, `scripts/test_release.py` | Проверки версий/подписи, упаковка APK, ссылка Obtainium и regression checks |
 | `docs/RELEASES.md` | Настройка подписи и повторяемый выпуск через Obtainium |
