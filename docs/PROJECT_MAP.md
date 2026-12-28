@@ -1,5 +1,10 @@
 # Карта проекта
 
+2026-12-28. Поле PartnerConversation → PartnerScreen → PartnerRepository.prepareText
+отправляет только введённый текст через PartnerCodec.chatBody. Выбор записей
+остаётся в PartnerSendDialog → confirmData. Мастер приглашения PartnerSetup
+находится в PartnerDesign.kt и получает состояние из SyncSettings.kt.
+
 2026-11-10: `relay/migrations/0002_pairing.sql` и `relay/src/pairing.ts` хранят одно
 подписанное приглашение на слот. `RelayConnections.maintain` забирает подтверждение
 и отдельно обновляет истёкший маршрут. Поле сообщения в `PartnerConversation`

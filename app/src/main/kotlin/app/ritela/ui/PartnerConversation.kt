@@ -125,7 +125,7 @@ internal fun PartnerChats(
     modifier: Modifier = Modifier,
     senderNames: Map<String, String> = emptyMap(),
     delete: ((PartnerMessage, Boolean) -> Unit)? = null,
-    send: (String) -> Unit = {}
+    send: (String, () -> Unit) -> Unit = { _, _ -> }
 ) {
     val holder = rememberSaveableStateHolder()
     val opened = contacts.firstOrNull { it.id == openedId }
@@ -299,7 +299,7 @@ internal fun PartnerConversation(
     modifier: Modifier = Modifier,
     senderNames: Map<String, String> = emptyMap(),
     delete: ((PartnerMessage, Boolean) -> Unit)? = null,
-    send: (String) -> Unit = {}
+    send: (String, () -> Unit) -> Unit = { _, _ -> }
 ) {
     var menu by remember { mutableStateOf(false) }
     var draft by rememberSaveable { mutableStateOf("") }
@@ -530,8 +530,8 @@ internal fun PartnerConversation(
                         }.clickable(enabled = canSubmit) {
                             val text = draft.trim()
                             if (text.isNotEmpty()) {
-                                send(text)
-                                draft = ""
+                                val submitted = draft
+                                send(text) { if (draft == submitted) draft = "" }
                             }
                         },
                         contentAlignment = Alignment.Center
@@ -642,6 +642,11 @@ internal fun PartnerMessageBubble(
                                 style = MaterialTheme.typography.bodySmall
                             )
                         }
+                    } else if (message.kind == "DATA" && remember(message.body) {
+                            PartnerCodec.isChatBody(JSONObject(message.body))
+                        }
+                    ) {
+                        AttachedShare(message, now)
                     } else {
                         Text(
                             formatter.dataTitle(message.created),

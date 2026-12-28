@@ -385,6 +385,33 @@ class RelayRuntimeTest {
             }
         }
 
+    @Test fun plainChatNeverSendsJournalNotesOrChangesSharingPermissions() = runBlocking {
+        val server = Server()
+        Phone(server).use { a ->
+            Phone(server).use { b ->
+                setup(a, b)
+                a.db.dayLogs().save(
+                    DayLogEntity.from(DayLog(LocalDate.ofEpochDay(10), note = "PRIVATE_FIXTURE"))
+                )
+                val before = a.partner.snapshot().identities.single()
+                val message = a.partner.prepareText(b.local.identityId, b.local.deviceId, "hello")
+                val after = a.partner.snapshot().identities.single()
+                assertEquals(before.grants, after.grants)
+                assertEquals(before.lastSelection, after.lastSelection)
+                assertEquals(message, a.partner.retry(message.id))
+                a.runtime.runOnce()
+                b.runtime.runOnce()
+                val received = requireNotNull(b.db.partner().message(message.id))
+                for (packet in listOf(message, received)) {
+                    val body = JSONObject(packet.body)
+                    assertEquals(setOf("scope", "note"), body.keys().asSequence().toSet())
+                    assertEquals("hello", body.getString("note"))
+                    assertFalse(packet.body.contains("PRIVATE_FIXTURE"))
+                }
+            }
+        }
+    }
+
     @Test fun invitationWizardEstablishesBothDirectionsWithoutManualSetupFiles() = runBlocking {
         val server = Server()
         Phone(server).use { a ->

@@ -288,11 +288,12 @@ fun PartnerScreen(padding: PaddingValues) {
         viewing = null
     }
     SideEffect { sendRequests.bind(session.token.toString(), opened, identity?.id) }
-    fun prepareSend(action: suspend () -> PartnerMessage) {
+    fun prepareSend(onStored: () -> Unit = {}, action: suspend () -> PartnerMessage) {
         val request = sendRequests.request()
         model.run {
             val prepared = action()
             model.packet.value = prepared
+            withContext(Dispatchers.Main) { if (activeSession()) onStored() }
             val internet = session.relay.canDeliver(prepared)
             if (internet) session.syncNow(retry = true)
             withContext(Dispatchers.Main) {
@@ -372,21 +373,12 @@ fun PartnerScreen(padding: PaddingValues) {
                     prepareSend { model.repository.retry(message.id) }
                 },
                 senderNames = directory.identities.associate { it.id to it.name },
-                send = { text ->
+                send = { text, stored ->
                     val person = identity
                     val phone = device
                     if (person != null && phone != null) {
-                        prepareSend {
-                            model.repository.confirmData(
-                                person.id,
-                                phone.id,
-                                app.ritela.domain.ShareScope(
-                                    setOf(app.ritela.domain.ShareCategory.SECTIONS),
-                                    setOf("note"),
-                                    emptyMap()
-                                ),
-                                text
-                            )
+                        prepareSend(stored) {
+                            model.repository.prepareText(person.id, phone.id, text)
                         }
                     }
                 },

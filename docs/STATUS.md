@@ -1,5 +1,14 @@
 # Точка продолжения
 
+## 2026-12-28 · Исправление приватности чата, локально после 0.4.5
+
+Обычный текст больше не вызывает выгрузку заметок и не меняет разрешения. Убраны лишние действия карточки данных для простого текста. Черновик очищается после локального сохранения. PRIVACY.md обновлён. Старые пакеты, выбор полей и доступы не изменены. В опубликованной 0.4.5 риск остаётся.
+
+scripts/gradle.ps1 --offline — formatKotlin, checkKotlin, assembleDebug, lintDebug (0 ошибок, 0 предупреждений, 6 подсказок) PASS. testDebugUnitTest — 3/3 PASS, RelayRuntimeTest.plainChatNeverSendsJournalNotesOrChangesSharingPermissions, invitationWizardEstablishesBothDirectionsWithoutManualSetupFiles и PartnerMessengerTest.composerAndHeaderStayFixedWhileMessagesScrollAndActionsReferToSelectedPartner.
+scripts/verify-apk.ps1 PASS для app/build/outputs/apk/debug/app-debug.apk. scripts/check-workspace.ps1 и git diff --check PASS. Без визуального просмотра, эмулятора и живого сервера.
+
+Следующий шаг — проверить обновление с 0.4.5 на двух телефонах с синтетическими данными, включая очередь, отмену, смену сети и отзыв доступа. Выпустить исправление отдельно после разрешения на публикацию.
+
 ## 2026-12-28 · Подключение партнёра
 
 GitHub Releases подтвердил публикацию 0.4.5 с APK и SHA-256. Локально сокращены подсказки EN/RU, мастер отражает состояние синхронизации, отправка приглашения стоит первой. Выбор приглашения не зависит от MIME провайдера.

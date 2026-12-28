@@ -640,6 +640,20 @@ class PartnerRepository(
     suspend fun prepareDoodle(identity: String, device: String, doodle: Doodle): PartnerMessage =
         prepare(identity, device, "DOODLE", PartnerCodec.doodle(doodle), queueIntent = true)
 
+    // Older receivers require a nonempty DATA scope. This is only a wire label:
+    // never call preview(), change diary grants or remember a selection for chat text.
+    suspend fun prepareText(identity: String, device: String, text: String): PartnerMessage {
+        val note = app.ritela.domain.SavedDoodles.note(text)
+        require(note.isNotBlank())
+        return prepare(
+            identity,
+            device,
+            "DATA",
+            PartnerCodec.chatBody(note),
+            queueIntent = true
+        )
+    }
+
     /** Called only after the user confirms the recipient and preview for this exchange. */
     suspend fun confirmData(
         identity: String,
@@ -1220,11 +1234,10 @@ class PartnerRepository(
             }
         )
         if (message.kind == "DATA") {
-            require(
-                identity.grants.permits(
-                    PartnerCodec.scope(JSONObject(message.body).getJSONObject("scope"))
-                )
-            )
+            val body = JSONObject(message.body)
+            val scope = PartnerCodec.scope(body.getJSONObject("scope"))
+            val chatOnly = PartnerCodec.isChatBody(body)
+            require(chatOnly || identity.grants.permits(scope))
         }
         if (message.kind == "SYNC") {
             requireSyncCapabilities(message.identity, message.device)

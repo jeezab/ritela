@@ -14,6 +14,15 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 object PartnerCodec {
+    private val chatScope = ShareScope(setOf(ShareCategory.SECTIONS), setOf("note"))
+
+    internal fun chatBody(note: String): JSONObject =
+        JSONObject().put("scope", scope(chatScope)).put("note", note)
+
+    internal fun isChatBody(body: JSONObject): Boolean =
+        body.length() == 2 && body.opt("note") is String &&
+            body.optJSONObject("scope")?.let { scope(it) == chatScope } == true
+
     fun scope(scope: ShareScope): JSONObject =
         JSONObject().put("categories", JSONArray(scope.categories.map { it.name }))
             .put("sections", JSONArray(scope.sections.toList())).put(

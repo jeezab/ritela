@@ -167,12 +167,17 @@ class PartnerMessengerTest {
         var event: ConversationAction? = null
         var profile = ""
         var sent = ""
+        var confirm: () -> Unit = {}
         compose.activity.setContent {
             HomeTheme {
                 PartnerConversation(
                     first, messages, "Not connected", false, true, 1791792000000, {}, {
                         profile = "first"
-                    }, { event = it }, {}, {}, send = { sent = it }
+                    }, { event = it }, {}, {}, send = { text, stored ->
+                        sent = text
+                        confirm =
+                            stored
+                    }
                 )
             }
         }
@@ -185,6 +190,9 @@ class PartnerMessengerTest {
         compose.onNodeWithTag("partner-message-field").performTextInput("hello")
         compose.onNodeWithTag("partner-create-message").performClick()
         assertEquals("hello", sent)
+        compose.onNodeWithText("hello").assertIsDisplayed()
+        compose.runOnIdle { confirm() }
+        compose.onNodeWithText("hello").assertDoesNotExist()
         compose.onNodeWithTag("partner-add-action").performClick()
         compose.onNodeWithText(
             compose.activity.getString(R.string.partner_share_data)
