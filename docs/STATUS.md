@@ -1,5 +1,11 @@
 # Точка продолжения
 
+## 2026-12-28 · 0.4.6 опубликована
+
+[GitHub Release v0.4.6](https://github.com/jeezab/ritela/releases/tag/v0.4.6) — latest, code 4006. Master и аннотированный тег отправлены вместе. [Release APK](https://github.com/jeezab/ritela/actions/runs/52304548217), Android и Relay прошли. Скачанный APK проверен apksigner и scripts/release.py prepare. Сертификат совпадает с опубликованной 0.4.5. SHA-256 совпадает с файлом .sha256 и GitHub — 5e928a94341cf2ae21294c809f0df1b3040a006c1a3b01e4c036790d87486dbb.
+PartnerMessengerTest.rendersConversationStatesAndLargeText и narrowLargeTextKeepsActionsAccessible PASS. Просмотрены 7 свежих Compose-снимков RU/EN. Дата и время дублируются в карточке переданных данных. Проверки документации — check-workspace.ps1 и git diff --check PASS.
+Следующий шаг к 0.5.0 — упростить приглашение и убрать повтор даты, сохранив различие между временем записи и доставки. Проверить обновление и обмен на двух устройствах с синтетическими данными. Эмулятор в локальном SDK не установлен, физические устройства и живой сервер не проверялись. Старые пакеты и разрешения обновление не меняет.
+
 ## 2026-12-28 · Кандидат 0.4.6 / 4006
 
 Разрешены выпуск и визуальная проверка. Включено исправление приватности чата. Добавлено двуязычное описание GitHub Release в docs/releases/v0.4.6.md.
