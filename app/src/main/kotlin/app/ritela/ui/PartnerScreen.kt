@@ -124,6 +124,7 @@ fun PartnerSettings() {
             )
         }
         Text(stringResource(R.string.partner_private), style = MaterialTheme.typography.bodySmall)
+        ActiveSharing(session)
         PartnerSecuritySettings()
     }
 }

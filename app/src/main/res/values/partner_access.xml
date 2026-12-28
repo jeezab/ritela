@@ -28,4 +28,8 @@
     <string name="link_profile">Your profile · %1$s</string>
     <string name="link_other">Finish or cancel the previous invitation first.</string>
     <string name="link_close">Close</string>
+    <string name="share_check">Review access</string>
+    <string name="share_later">Later</string>
+    <string name="share_review_contact">Review · %1$s</string>
+    <string name="share_visibility">Hiding the tab does not stop updates.</string>
 </resources>

@@ -28,4 +28,8 @@
     <string name="link_profile">Ваш профиль · %1$s</string>
     <string name="link_other">Сначала завершите или отмените предыдущее приглашение.</string>
     <string name="link_close">Закрыть</string>
+    <string name="share_check">Проверьте доступ</string>
+    <string name="share_later">Позже</string>
+    <string name="share_review_contact">Проверить · %1$s</string>
+    <string name="share_visibility">Скрытие вкладки не останавливает обмен.</string>
 </resources>

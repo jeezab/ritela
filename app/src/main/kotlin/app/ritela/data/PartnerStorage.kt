@@ -123,6 +123,10 @@ class PartnerPreferences(context: Context, profile: String) {
             if (error is kotlinx.coroutines.CancellationException) throw error
             emit(PartnerMode(failed = true))
         }.stateIn(scope, SharingStarted.Eagerly, PartnerMode())
+    internal val reviewedAccess = store.data.map { it[REVIEWED] == true }
+    internal suspend fun acknowledgeReview() {
+        store.edit { it[REVIEWED] = true }
+    }
     internal val pendingLink = store.data.map { it[LINK] }
     internal suspend fun keepLink(value: String?) {
         store.edit { if (value == null) it.remove(LINK) else it[LINK] = value }
@@ -160,6 +164,7 @@ class PartnerPreferences(context: Context, profile: String) {
         }
     }
     companion object {
+        private val REVIEWED = booleanPreferencesKey("history-review-050")
         private val LINK = androidx.datastore.preferences.core.stringPreferencesKey("pending-link")
         private val SHOW = booleanPreferencesKey("show")
         private val RECIPIENT = booleanPreferencesKey("recipient")

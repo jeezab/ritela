@@ -500,7 +500,7 @@ class RelayRuntime(
                             route.route,
                             packet.id,
                             packet.ciphertext
-                        )
+                        ) ?: continue
                         require(received.message.device == route.device)
                         if (received.message.kind in
                             setOf("DATA", "DOODLE", "SYNC", "SYNC_CAPS")

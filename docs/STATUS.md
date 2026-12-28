@@ -1,5 +1,9 @@
 # Точка продолжения
 
+## 2026-12-28 · Совместимость с прежним обменом
+
+Устаревший автоматический пакет без даты не сохраняется и не получает квитанцию доставки. Следующий текст доставляется. При активных старых разрешениях есть однократное предложение проверки, остановка доступна из настроек. Прошли RelayRuntimeTest.legacyOutboxWaitsForNewConsent и approvedOutboxAppliesBeforeE2eReceipt, PartnerControlsTest, SyncSettingsUiTest, verify-apk. После промежуточного отчёта unused resource повторная проверка текущего дерева formatKotlin, checkKotlin, assembleDebug, lintDebug чистая. Далее завершить полную проверку UI и тестов.
+
 ## 2026-12-28 · Взаимные приглашения Android
 
 Android принимает только точный URL приглашения, показывает профиль и согласие на интернет, хранит незавершённое подключение в профиле. Два подписанных подтверждения открывают чат. Исправлен порядок публикации маршрутов при последовательном подключении. Проверены formatKotlin, checkKotlin, assembleDebug, verify-apk, lintDebug, RelayRuntimeTest, PartnerControlsTest, PartnerExperienceTest, PartnerMessengerTest, PartnerUiTest, снимок подключения 320 dp. Два тестовых клиента прошли сверку и доставку. Проверить App Links, возврат из мессенджера и установку на устройствах после развёртывания. Далее проверить старые очереди и подсказку доступа.

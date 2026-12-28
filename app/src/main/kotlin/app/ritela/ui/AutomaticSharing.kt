@@ -4,6 +4,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -18,6 +19,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ritela.R
 import app.ritela.data.PartnerCodec
 import app.ritela.data.PartnerMessage
+import app.ritela.data.ProfileSession
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -163,5 +165,60 @@ internal fun AutomaticSharingControls(peer: String, device: String) {
         ) {
             Text(stringResource(R.string.sync_auto_pause))
         }
+    }
+}
+
+@Composable
+internal fun ReviewSharing(session: ProfileSession) {
+    val reviewed by session.partnerPreferences.reviewedAccess.collectAsStateWithLifecycle(
+        initialValue = true
+    )
+    val joining by session.invitationFlow.show.collectAsStateWithLifecycle()
+    if (reviewed || joining) return
+    val links by session.automaticSync.links.collectAsStateWithLifecycle(initialValue = emptyList())
+    val legacy = links.filter {
+        it.automaticEnabled == 1 && it.scopeJson?.let { raw ->
+            PartnerCodec.scope(JSONObject(raw)).since
+        } == null
+    }
+    if (legacy.isEmpty()) return
+    val directory by session.partnerModel.directory.collectAsStateWithLifecycle()
+    val contacts = directory.contacts.filter {
+        !it.group &&
+            legacy.any { row -> row.peerIdentity in it.identities }
+    }
+    if (contacts.isEmpty()) return
+    fun later() {
+        session.partnerModel.updatePreferences { session.partnerPreferences.acknowledgeReview() }
+    }
+    PartnerModal(stringResource(R.string.share_check), ::later) {
+        Text(stringResource(R.string.share_review))
+        contacts.forEach { contact ->
+            TextButton({
+                session.partnerModel.updatePreferences {
+                    session.partnerPreferences.show(true)
+                    session.partnerPreferences.select(contact.id)
+                    session.invitationFlow.openChat.value = contact.id
+                    session.partnerPreferences.acknowledgeReview()
+                }
+            }) { Text(stringResource(R.string.share_review_contact, contact.name)) }
+        }
+        TextButton(::later) { Text(stringResource(R.string.share_later)) }
+    }
+}
+
+@Composable
+internal fun ActiveSharing(session: ProfileSession) {
+    val links by session.automaticSync.links.collectAsStateWithLifecycle(initialValue = emptyList())
+    val active = links.filter { it.automaticEnabled == 1 }
+    if (active.isEmpty()) return
+    val directory by session.partnerModel.directory.collectAsStateWithLifecycle()
+    Text(stringResource(R.string.share_visibility), style = MaterialTheme.typography.bodySmall)
+    active.forEach { row ->
+        val contact = directory.identities.firstOrNull {
+            it.id == row.peerIdentity
+        } ?: return@forEach
+        Text(contact.name, style = MaterialTheme.typography.titleMedium)
+        AutomaticSharingControls(row.peerIdentity, row.peerDevice)
     }
 }

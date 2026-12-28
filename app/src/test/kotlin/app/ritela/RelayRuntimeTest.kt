@@ -1261,6 +1261,18 @@ class RelayRuntimeTest {
                 assertFalse(a.automatic.authorized(legacy))
                 a.runtime.runOnce()
                 assertFalse(server.uploadQueries.containsKey(legacy))
+                // Model a 0.4.6 sender, whose local queue did not require a history boundary.
+                a.runtime.authorizeAutomatic = { true }
+                a.runtime.runOnce()
+                assertTrue(server.uploadQueries.containsKey(legacy))
+                val chat = a.partner.prepareText(b.local.identityId, b.local.deviceId, "hello")
+                a.runtime.runOnce()
+                b.runtime.runOnce()
+                a.runtime.runOnce()
+                assertTrue(a.partner.retry(chat.id).delivered)
+                assertFalse(a.partner.retry(legacy).delivered)
+                assertTrue(b.partner.messages.first().none { it.kind == "SYNC_PROJECTION" })
+                assertEquals(null, b.db.partner().message(legacy))
             }
         }
     }

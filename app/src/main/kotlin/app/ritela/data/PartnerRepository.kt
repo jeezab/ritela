@@ -1125,7 +1125,7 @@ class PartnerRepository(
         route: String,
         id: String,
         bytes: ByteArray
-    ): ReceivedPartnerPacket = mutex.withLock {
+    ): ReceivedPartnerPacket? = mutex.withLock {
         database.withTransaction {
             val sender = snapshot().identities.single { it.id == peer && it.exchangeEnabled }
             val value = app.ritela.data.sync.PartnerEnvelopeCrypto.open(
@@ -1138,6 +1138,13 @@ class PartnerRepository(
             )
             val device = sender.devices.single { it.id == value.getString("device") }
             val content = value.getJSONObject("content")
+            // Drain legacy relay records without persisting, applying or issuing a delivery receipt.
+            // Their transport page can also contain independent chat messages.
+            if (content.getString("kind") == "SYNC" &&
+                !content.getJSONObject("payload").getJSONObject("scope").has("since")
+            ) {
+                return@withTransaction null
+            }
             receiveAuthenticated(
                 sender,
                 device,

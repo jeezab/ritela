@@ -119,6 +119,7 @@ fun RitelaApp(model: PeriodViewModel = viewModel(factory = PeriodViewModel.Facto
         PartnerExternalImport()
         if (profile != null) {
             HomeTheme {
+                ReviewSharing(profile)
                 LinkDialog(profile, partnerMode.show || partnerMode.recipient) { page = 3 }
             }
         }
