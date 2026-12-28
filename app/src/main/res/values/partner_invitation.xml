@@ -3,6 +3,6 @@
     <string name="partner_open_invitation">Open invitation</string>
     <string name="partner_save_invitation">Save invitation</string>
     <string name="partner_share_invitation">Share invitation</string>
-    <string name="partner_invitation_hint">Send this invitation as a file or exchange invitations over Bluetooth. Your calendar and private notes are not included.</string>
+    <string name="partner_invitation_hint">Share the file in a messenger or use Bluetooth. Your calendar and journal stay private.</string>
     <string name="partner_confirm_invitation_hint">This invitation includes your confirmation. Send it back to your partner to finish connecting.</string>
 </resources>

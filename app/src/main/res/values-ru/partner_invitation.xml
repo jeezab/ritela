@@ -3,6 +3,6 @@
     <string name="partner_open_invitation">Открыть приглашение</string>
     <string name="partner_save_invitation">Сохранить приглашение</string>
     <string name="partner_share_invitation">Отправить приглашение</string>
-    <string name="partner_invitation_hint">Отправьте приглашение файлом или обменяйтесь приглашениями по Bluetooth. Ваш календарь и личные записи в него не входят.</string>
+    <string name="partner_invitation_hint">Отправьте файл в мессенджере или по Bluetooth. В нём нет календаря и записей дневника.</string>
     <string name="partner_confirm_invitation_hint">В этом приглашении уже есть ваше подтверждение. Отправьте его партнёру, чтобы завершить подключение.</string>
 </resources>

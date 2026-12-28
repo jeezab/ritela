@@ -21,13 +21,16 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.Density
+import app.ritela.data.sync.SyncSettingsSnapshot
 import app.ritela.ui.HomeTheme
 import app.ritela.ui.PartnerConnectionCard
 import app.ritela.ui.PartnerInvitationActions
 import app.ritela.ui.PartnerReceiveCard
 import app.ritela.ui.PartnerReceivedCalendar
+import app.ritela.ui.PartnerSetup
 import app.ritela.ui.PartnerVerificationContent
 import app.ritela.ui.PartnerWelcome
+import app.ritela.ui.SyncSettingsLoad
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -194,6 +197,37 @@ class PartnerControlsTest {
                 .config[androidx.compose.ui.semantics.SemanticsProperties.Text].single().text
         )
         assertEquals(0, actions)
+    }
+
+    @Test fun setupReflectsRegistrationAndKeepsBothInvitationActions() {
+        compose.waitUntil(10000) {
+            compose.onAllNodesWithTag("nav-today").fetchSemanticsNodes().isNotEmpty()
+        }
+        val snapshot = mutableStateOf(SyncSettingsSnapshot(true, emptyList()))
+        val actions = mutableListOf<String>()
+        compose.activity.setContent {
+            HomeTheme {
+                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                    PartnerSetup(
+                        SyncSettingsLoad.Ready(snapshot.value),
+                        true,
+                        { actions.add("settings") },
+                        { actions.add("create") },
+                        { actions.add("open") }
+                    )
+                }
+            }
+        }
+        val enable = compose.activity.getString(R.string.sync_internet_enable)
+        compose.onNodeWithText(enable).performScrollTo().performClick()
+        compose.runOnIdle { snapshot.value = snapshot.value.copy(registered = true) }
+        compose.onNodeWithText(enable).assertDoesNotExist()
+        compose.onNodeWithText(compose.activity.getString(R.string.sync_internet_enabled))
+            .performScrollTo().assertIsDisplayed()
+        listOf(R.string.partner_invite, R.string.partner_open_invitation).forEach {
+            compose.onNodeWithText(compose.activity.getString(it)).performScrollTo().performClick()
+        }
+        assertEquals(listOf("settings", "create", "open"), actions)
     }
 
     @Test fun invitationActionsAreAccessibleWithoutQrOrCamera() {

@@ -427,19 +427,19 @@ fun PartnerScreen(padding: PaddingValues) {
                 onboarding =
                     false
             }) {
-                Text(stringResource(R.string.partner_onboarding_steps))
-                Text(stringResource(R.string.sync_connection_steps))
-                TextButton({
-                    connectionActivation = true
-                }) { Text(stringResource(R.string.sync_internet_enable)) }
-                Button({
-                    onboarding = false
-                    model.createInvitation(profileName, fresh = true)
-                }, enabled = !busy) { Text(stringResource(R.string.partner_invite)) }
-                Button({
-                    onboarding = false
-                    importFile.launch(arrayOf("application/octet-stream", "application/vnd.ritela"))
-                }, enabled = !busy) { Text(stringResource(R.string.partner_open_invitation)) }
+                PartnerSetup(
+                    syncSettingsState(session.syncSettings),
+                    !busy,
+                    settings = { connectionActivation = true },
+                    create = {
+                        onboarding = false
+                        model.createInvitation(profileName, fresh = true)
+                    },
+                    open = {
+                        onboarding = false
+                        importFile.launch(arrayOf("*/*"))
+                    }
+                )
             }
         }
         if (connectionActivation) {
@@ -468,7 +468,6 @@ fun PartnerScreen(padding: PaddingValues) {
             PartnerModal(stringResource(R.string.partner_invite), {
                 model.invitation.value = null
             }) {
-                Text(stringResource(R.string.sync_connection_steps))
                 PartnerInvitationActions(
                     pairingTarget != null,
                     !busy,
@@ -477,11 +476,7 @@ fun PartnerScreen(padding: PaddingValues) {
                         saveInvitation.launch("ritela-invitation.ritela")
                     },
                     share = { PartnerFiles.shareInvitation(context, session.profileId, value) },
-                    open = {
-                        importFile.launch(
-                            arrayOf("application/octet-stream", "application/vnd.ritela")
-                        )
-                    },
+                    open = { importFile.launch(arrayOf("*/*")) },
                     sendBluetooth = { requestBluetooth(false, true) },
                     receiveBluetooth = { requestBluetooth(true, true) }
                 )

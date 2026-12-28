@@ -14,6 +14,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -105,6 +106,29 @@ internal fun PartnerConnectionCard(enabled: Boolean, invite: () -> Unit, open: (
 }
 
 @Composable
+internal fun PartnerSetup(
+    sync: SyncSettingsLoad,
+    enabled: Boolean,
+    settings: () -> Unit,
+    create: () -> Unit,
+    open: () -> Unit
+) {
+    Text(stringResource(R.string.partner_onboarding_steps))
+    val label = when {
+        sync.active -> R.string.sync_internet_enabled
+        sync is SyncSettingsLoad.Ready -> R.string.sync_internet_enable
+        else -> R.string.sync_title
+    }
+    TextButton(settings, enabled = enabled) { Text(stringResource(label)) }
+    Button(create, Modifier.fillMaxWidth(), enabled = enabled) {
+        Text(stringResource(R.string.partner_invite))
+    }
+    OutlinedButton(open, Modifier.fillMaxWidth(), enabled = enabled) {
+        Text(stringResource(R.string.partner_open_invitation))
+    }
+}
+
+@Composable
 internal fun PartnerInvitationActions(
     confirmation: Boolean,
     enabled: Boolean,
@@ -123,13 +147,12 @@ internal fun PartnerInvitationActions(
             }
         )
     )
-    PartnerCardActions(
-        stringResource(R.string.partner_save_invitation),
-        stringResource(R.string.partner_share_invitation),
-        enabled,
-        save,
-        share
-    )
+    Button(share, Modifier.fillMaxWidth(), enabled = enabled) {
+        Text(stringResource(R.string.partner_share_invitation))
+    }
+    OutlinedButton(save, Modifier.fillMaxWidth(), enabled = enabled) {
+        Text(stringResource(R.string.partner_save_invitation))
+    }
     PartnerCardActions(
         stringResource(R.string.partner_bluetooth),
         stringResource(R.string.partner_receive),

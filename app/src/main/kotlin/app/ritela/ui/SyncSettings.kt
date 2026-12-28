@@ -59,14 +59,17 @@ internal fun SyncSettings() {
     if (showing) SyncSettingsDialog(session.syncSettings, onClose = { showing = false })
 }
 
-private sealed interface SyncSettingsLoad {
+internal sealed interface SyncSettingsLoad {
+    val active: Boolean
+        get() = this is Ready && value.registered && value.internetRequested
+
     data object Loading : SyncSettingsLoad
     data object Failed : SyncSettingsLoad
     data class Ready(val value: SyncSettingsSnapshot) : SyncSettingsLoad
 }
 
 @Composable
-internal fun SyncSettingsDialog(repository: SyncSettingsRepository, onClose: () -> Unit) {
+internal fun syncSettingsState(repository: SyncSettingsRepository): SyncSettingsLoad {
     val flow = remember(repository) {
         repository.snapshots.map<SyncSettingsSnapshot, SyncSettingsLoad> {
             SyncSettingsLoad.Ready(it)
@@ -74,11 +77,16 @@ internal fun SyncSettingsDialog(repository: SyncSettingsRepository, onClose: () 
             .catch { emit(SyncSettingsLoad.Failed) }
     }
     val state by flow.collectAsStateWithLifecycle(initialValue = SyncSettingsLoad.Loading)
+    return state
+}
+
+@Composable
+internal fun SyncSettingsDialog(repository: SyncSettingsRepository, onClose: () -> Unit) {
+    val state = syncSettingsState(repository)
     var working by remember(repository) { mutableStateOf(false) }
     var error by remember(repository) { mutableStateOf(false) }
     var activation by remember(repository) { mutableStateOf(false) }
-    val registered = (state as? SyncSettingsLoad.Ready)?.value?.registered == true
-    val active = registered && (state as? SyncSettingsLoad.Ready)?.value?.internetRequested == true
+    val active = state.active
     var disable by remember(repository) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     fun perform(action: suspend () -> Unit) {
