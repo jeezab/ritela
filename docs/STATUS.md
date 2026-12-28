@@ -1,5 +1,12 @@
 # Точка продолжения
 
+## 2026-12-28 · Подключение партнёра
+
+GitHub Releases подтвердил публикацию 0.4.5 с APK и SHA-256. Локально сокращены подсказки EN/RU, мастер отражает состояние синхронизации, отправка приглашения стоит первой. Выбор приглашения не зависит от MIME провайдера.
+scripts/gradle.ps1 --offline — formatKotlin, checkKotlin, assembleDebug, lintDebug (0 ошибок, 0 предупреждений, 6 подсказок), testDebugUnitTest PASS. PartnerControlsTest, PartnerInvitationsTest и RelayRuntimeTest.invitationWizardEstablishesBothDirectionsWithoutManualSetupFiles / manualPairingAndDataStillWorkOfflineAfterPilotActivation — 12/12.
+scripts/verify-apk.ps1 PASS для app/build/outputs/apk/debug/app-debug.apk. scripts/check-workspace.ps1 и git diff --check PASS. Без визуального просмотра и живого сервера.
+Приоритет до выпуска — отделить текст чата от выгрузки заметок дневника.
+
 ## 2026-12-28 · Состояние после 0.4.5
 
 Последний локальный тег v0.4.5, versionCode 4005. Выпуск и живой сервер в этой сессии не проверялись.
