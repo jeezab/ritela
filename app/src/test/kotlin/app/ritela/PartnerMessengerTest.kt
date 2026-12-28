@@ -11,6 +11,7 @@ import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -293,6 +294,14 @@ class PartnerMessengerTest {
                 ).not()
         }
         assertFalse(prepared)
+        val history = compose.onNodeWithTag("share-history")
+        fun range(label: Int) =
+            compose.activity.getString(R.string.share_history, compose.activity.getString(label))
+        history.performScrollTo().performClick()
+        compose.onNodeWithTag("share-months--1").performScrollTo().performClick()
+        history.assertTextEquals(range(R.string.share_all))
+        compose.onNodeWithTag("share-field-FORECASTS").performScrollTo().performClick()
+        history.assertTextEquals(range(R.string.share_today))
         compose.onNodeWithText(compose.activity.getString(R.string.cancel)).performClick()
         assertFalse(prepared)
         compose.runOnIdle { showing.value = true }

@@ -80,13 +80,13 @@ internal fun PartnerScopeDialog(
         mutableStateOf(PartnerSharing.current(initial, layout))
     }
     val today = remember { java.time.LocalDate.now() }
-    var months by remember { androidx.compose.runtime.mutableIntStateOf(0) }
-    var includeCycle by remember { mutableStateOf(false) }
-    var historyExpanded by remember { mutableStateOf(false) }
+    var months by remember(selected) { androidx.compose.runtime.mutableIntStateOf(0) }
+    var includeCycle by remember(selected) { mutableStateOf(false) }
+    var historyExpanded by remember(selected) { mutableStateOf(false) }
     val chosen = PartnerSharing.current(selected, layout).withHistory(today, months, includeCycle)
     var diaryExpanded by remember { mutableStateOf(false) }
     var summary by remember { mutableStateOf("") }
-    var ready by remember { mutableStateOf(false) }
+    var ready by remember(chosen) { mutableStateOf(false) }
     var note by remember { mutableStateOf("") }
     var attached by remember { mutableStateOf<Doodle?>(null) }
     var attachedId by remember { mutableStateOf<String?>(null) }
@@ -163,17 +163,23 @@ internal fun PartnerScopeDialog(
                         )
                     ).forEach { (category, title, hint) ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Switch(category in selected.categories, { checked ->
-                                selected =
-                                    selected.copy(
-                                        categories = if (checked) {
-                                            selected.categories +
-                                                category
-                                        } else {
-                                            selected.categories - category
-                                        }
-                                    )
-                            }, enabled = category in maximum.categories)
+                            Switch(
+                                category in selected.categories,
+                                { checked ->
+                                    selected =
+                                        selected.copy(
+                                            categories = if (checked) {
+                                                selected.categories +
+                                                    category
+                                            } else {
+                                                selected.categories - category
+                                            }
+                                        )
+                                },
+                                Modifier.testTag("share-field-${category.name}"),
+                                enabled =
+                                    category in maximum.categories
+                            )
                             Column(Modifier.weight(1f).padding(start = 8.dp)) {
                                 Text(stringResource(title))
                                 Text(
