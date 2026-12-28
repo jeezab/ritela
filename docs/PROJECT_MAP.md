@@ -164,6 +164,7 @@ Home orbit 2026-10-08: `ui/OrbitGeometry.kt` — один замкнутый Pat
 | `README.md` | Краткое описание и доступные команды |
 | `CONTRIBUTING.md` | Правила проверок и коммитов |
 | `docs/STATUS.md` | Последний checkpoint и следующее действие |
+| `docs/STATUS_ARCHIVE.md` | История до версии 0.4.5 включительно |
 | `docs/prompts/2026-10-08-home-rebuild.txt` | Оригинальный промпт; текущий scope пользователя — только Home |
 | `app/src/main/kotlin/app/ritela/ui/HomeDesign.kt` | Home как источник общей палитры/типографики трёх экранов; insight-плитки и круглые действия Home |
 | `app/src/main/kotlin/app/ritela/ui/CalendarDesign.kt` | Calendar на tokens Home: атмосферная шапка, акценты состояний, прогноз/фаза/легенда |
