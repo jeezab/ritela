@@ -98,16 +98,6 @@ internal fun CalendarMonthFeed(
             items(count, key = { it }) { index ->
                 val displayed = firstMonth.plusMonths(index.toLong())
                 Column(Modifier.testTag("calendar-month-$displayed")) {
-                    if (index != visibleIndex) {
-                        Text(
-                            monthYearLabel(displayed, LocalConfiguration.current.locales[0]),
-                            Modifier.padding(
-                                horizontal = Spacing.medium,
-                                vertical = Spacing.medium
-                            ),
-                            style = MaterialTheme.typography.titleMedium
-                        )
-                    }
                     MonthGrid(
                         displayed,
                         today,
@@ -134,6 +124,18 @@ internal fun CalendarMonthFeed(
                     )
                     if (index == center) {
                         summary()
+                    }
+                    // Keep the separator in the preceding item. Changing an item's height when it
+                    // becomes first visible makes LazyColumn jump back during a slow reverse drag.
+                    if (index < count - 1) {
+                        Text(
+                            monthYearLabel(
+                                displayed.plusMonths(1),
+                                LocalConfiguration.current.locales[0]
+                            ),
+                            Modifier.padding(Spacing.medium),
+                            style = MaterialTheme.typography.titleMedium
+                        )
                     }
                 }
             }

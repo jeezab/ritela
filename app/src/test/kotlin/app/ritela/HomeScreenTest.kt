@@ -661,6 +661,22 @@ class HomeScreenTest {
         compose.onNodeWithTag("previous-month").assertDoesNotExist()
         compose.onNodeWithTag("month-grid").performScrollToIndex(1201)
         compose.onNodeWithTag("calendar-day-2026-11-08").assertIsDisplayed()
+        val grid = compose.onNodeWithTag("month-grid")
+        val november = compose.onNodeWithTag("calendar-month-2026-11")
+        val firstDay = compose.onNodeWithTag("calendar-day-2026-11-01")
+        fun dayOffset() = firstDay.fetchSemanticsNode().boundsInRoot.top -
+            november.fetchSemanticsNode().boundsInRoot.top
+        val initial = dayOffset()
+        grid.performTouchInput {
+            swipeDown(startY = centerY, endY = centerY + 150, durationMillis = 1000)
+        }
+        val gridTop = grid.fetchSemanticsNode().boundsInRoot.top
+        assertTrue(november.fetchSemanticsNode().boundsInRoot.top > gridTop)
+        assertEquals(initial, dayOffset(), 1f)
+        grid.performTouchInput {
+            swipeUp(startY = centerY, endY = centerY - 220, durationMillis = 1000)
+        }
+        compose.onNodeWithTag("calendar-day-2026-11-08").assertIsDisplayed()
         compose.onNodeWithTag("month-grid").performScrollToIndex(1202)
         compose.onNodeWithTag("calendar-day-2026-12-08").assertIsDisplayed()
         compose.onNodeWithTag("month-grid").performScrollToIndex(1199)
