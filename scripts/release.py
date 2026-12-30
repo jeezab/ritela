@@ -118,7 +118,7 @@ def main():
     if args.action == "link":
         print(obtainium_link())
         return
-    releases = json.loads(args.releases.read_text()) if args.releases else None
+    releases = json.loads(args.releases.read_text(encoding="utf-8")) if args.releases else None
     if args.release_pages:
         releases = flatten_release_pages(json.loads(args.release_pages.read_text()))
     name, code = check(tag=args.tag, releases=releases)
