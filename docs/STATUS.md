@@ -1,5 +1,11 @@
 # Точка продолжения
 
+## 2026-12-30 · Подготовка обновления сервера 0.5.0
+
+В relay прошли npm run check, npm test (26/26) и npm run build (dry-run). На SQLite после 0001 и 0002 миграция 0003 добавила только invite_links и два индекса, integrity_check успешен. На рабочем домене /invite и /.well-known/assetlinks.json пока возвращают 401. После входа Wrangler в доступном аккаунте не найдены ritela_db (7404) и ritela-relay (10007). Удалённая база и Worker не изменены.
+
+Далее войти в аккаунт владельца ritela-relay.zabvenen.workers.dev. Сверить D1, список миграций, bindings и предыдущую версию Worker. Применить 0003, развернуть Worker и проверить страницу, сертификат и защиту API. Не создавать другой сервер взамен существующего.
+
 ## 2026-12-28 · Кандидат 0.5.0 (5000), только локально
 
 Собраны debug и unsigned release. Последняя публикация 0.4.6. Полный прогон 383/383, затем после уточнения сброса истории повторно проверен изменённый тест PartnerMessenger. Итоговые formatKotlin, checkKotlin, assembleDebug, verify-apk, assembleRelease, lintDebug и lintRelease прошли. В манифесте APK проверены версия и /invite с autoVerify. Worker check, 26 тестов и dry-run, release.py check --tag v0.5.0, 8 тестов release.py, check-health-content, check-workspace, git diff --check прошли.
