@@ -792,7 +792,7 @@ fun MonthYearPicker(
             if (choosingYear) {
                 androidx.compose.foundation.lazy.LazyColumn(
                     state = list,
-                    modifier = Modifier.fillMaxWidth().height(180.dp)
+                    modifier = Modifier.fillMaxWidth().height(180.dp).testTag("month-year-list")
                 ) {
                     items(years.count()) { index ->
                         val value = years.first + index

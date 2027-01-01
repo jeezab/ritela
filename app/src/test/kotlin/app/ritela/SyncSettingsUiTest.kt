@@ -127,7 +127,8 @@ class SyncSettingsUiTest {
             compose.onNodeWithTag("sync-activation-token").assertDoesNotExist()
             compose.onNodeWithTag("sync-activate-confirm").performClick()
             compose.waitUntil(10000) { runBlocking { repository.read().registered } }
-            compose.waitUntil(10000) { calls.get() == 2 }
+            compose.waitForIdle()
+            assertEquals(1, calls.get())
             assertTrue(runBlocking { repository.read().internetRequested })
             compose.activity.setContent {}
             compose.waitForIdle()
