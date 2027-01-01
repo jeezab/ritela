@@ -165,10 +165,24 @@ class HttpRelayTransportTest {
             )
             val error = failure { http.store(lease()) } as RelayHttpFailure
             assertEquals(status, error.status)
+            assertEquals("HTTP_$status", error.reason)
             assertEquals(120000, error.retryAfterMillis)
             assertEquals(status in listOf(408, 429, 500, 503), error.retryable)
             assertFalse(error.toString().contains("SECRET_SENTINEL"))
             assertNull(error.cause)
+        }
+    }
+
+    @Test fun registrationDiagnosticsKeepOnlyKnownCodes() = runBlocking {
+        for (code in listOf("CLOCK_WINDOW", "REGISTRATION_DISABLED", "REGISTRATION_CAPACITY")) {
+            val http = client(
+                RelayHttpExchange { _, authorize ->
+                    authorize()
+                    RelayHttpResponse(429, """{"error":"$code"}""".toByteArray())
+                }
+            )
+            val error = failure { http.store(lease()) } as RelayHttpFailure
+            assertEquals(code, error.reason)
         }
     }
 

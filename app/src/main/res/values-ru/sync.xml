@@ -21,4 +21,19 @@
     <string name="sync_confirm">Подтвердить</string>
     <string name="sync_too_large">Слишком большой объём для интернета. Ручной обмен остаётся доступен.</string>
     <string name="sync_cancelled">Отменено</string>
+    <string name="sync_connecting">Подключаем профиль без аккаунта…</string>
+    <string name="sync_pending">Доступ к интернету разрешён. Профиль ещё не подключён.</string>
+    <string name="sync_network">Сервер не ответил. Проверьте интернет или попробуйте другую сеть.</string>
+    <string name="sync_clock">Включите автоматическую настройку даты и времени на телефоне и повторите попытку.</string>
+    <string name="sync_capacity">На сервере закончились места для новых профилей. Подключение пока недоступно.</string>
+    <string name="sync_unavailable">Сервер сейчас не принимает новые профили.</string>
+    <string name="sync_limit">Слишком много запросов. Подождите минуту и попробуйте снова.</string>
+    <string name="sync_denied">Сервер отклонил запрос. Проверьте дату и время на телефоне.</string>
+    <string name="sync_conflict">Сервер не принял изменение. Проверьте приглашение и повторите попытку.</string>
+    <string name="sync_server">Сервер временно недоступен. Попробуйте позже.</string>
+    <string name="link_creating">Создаём приглашение…</string>
+    <string name="link_joining">Подключаемся по приглашению…</string>
+    <string name="link_confirming">Отправляем подтверждение…</string>
+    <string name="link_cancelling">Закрываем приглашение…</string>
+    <string name="link_checking">Проверяем приглашение и получаем код для сверки…</string>
 </resources>

@@ -49,8 +49,11 @@ class RelayEndpoint(origin: String, allowedHosts: Set<String>) {
     override fun toString() = "RelayEndpoint(redacted)"
 }
 
-class RelayHttpFailure(val status: Int, val retryAfterMillis: Long = 0) :
-    IOException("RELAY_HTTP") {
+class RelayHttpFailure(
+    val status: Int,
+    val retryAfterMillis: Long = 0,
+    val reason: String = "HTTP_$status"
+) : IOException("RELAY_HTTP") {
     val retryable get() = status == 408 || status == 429 || status in 500..599
 }
 class RelayProtocolFailure : IOException("RELAY_PROTOCOL")
@@ -363,7 +366,14 @@ class HttpRelayTransport(
             val seconds = response.retryAfter?.toLongOrNull()?.takeIf { it >= 0 }
             // This Worker emits delta-seconds. An oversized value pauses rather than overflowing.
             val delay = seconds?.coerceAtMost(7 * 86400L)?.times(1000) ?: 0
-            throw RelayHttpFailure(response.status, delay)
+            // Only persist known diagnostics, never the response text.
+            val reason = when (response.body.toString(Charsets.UTF_8).trim()) {
+                """{"error":"REGISTRATION_CAPACITY"}""" -> "REGISTRATION_CAPACITY"
+                """{"error":"CLOCK_WINDOW"}""" -> "CLOCK_WINDOW"
+                """{"error":"REGISTRATION_DISABLED"}""" -> "REGISTRATION_DISABLED"
+                else -> "HTTP_${response.status}"
+            }
+            throw RelayHttpFailure(response.status, delay, reason)
         }
         if (response.body.size > HttpsRelayExchange.RESPONSE_BYTES) throw RelayProtocolFailure()
         return try {

@@ -90,7 +90,8 @@ data class SyncSettingsSnapshot(
     val internetRequested: Boolean,
     val entries: List<SyncQueueEntry>,
     val registered: Boolean = false,
-    val relayProblem: Boolean = false
+    val relayProblem: Boolean = false,
+    val relayError: String? = null
 )
 data class SyncQueueContents(
     val categories: Set<ShareCategory>,
@@ -105,9 +106,10 @@ class SyncSettingsRepository(
     private val stopped: (suspend () -> Unit)? = null
 ) {
     val available get() = runtime?.invoke()?.available == true
-    suspend fun activate(token: String = "") {
-        requireNotNull(runtime).invoke().activate(token, true)
-        runtime.invoke().runOnce()
+    suspend fun activate(token: String = ""): Boolean {
+        val relay = requireNotNull(runtime).invoke()
+        relay.activate(token, true)
+        return relay.registerDevice() == RelayRun.SUCCESS && relay.registered()
     }
     private val dao get() = database.syncSettings()
     val snapshots = database.invalidationTracker.createFlow(
@@ -176,8 +178,9 @@ class SyncSettingsRepository(
                     }
                 )
             },
-            database.relay().config()?.registered == true,
-            database.relay().config()?.error != null
+            config?.registered == true,
+            config?.error != null,
+            config?.error
         )
     }
 

@@ -117,7 +117,8 @@ class RelayRuntime(
         slot: String,
         action: String? = null,
         payload: String? = null
-    ): JSONObject = tracked {
+    ): JSONObject = tracked(serialize = false) {
+        // LinkSession serializes invitation changes. Do not queue them behind mailbox IO.
         require(slot.matches(Regex("[0-9a-f]{64}")))
         check(registered())
         val http = client(requireNotNull(vault.load()))
@@ -223,6 +224,11 @@ class RelayRuntime(
             vault.create(true)
             val old = dao.config()
             require(old == null || old.origin == origin)
+            if (old != null && old.nextAttempt > now() &&
+                old.error in setOf("HTTP_429", "REGISTRATION_CAPACITY")
+            ) {
+                return@withTransaction
+            }
             if (old?.registered != true) {
                 dao.config(
                     RelayConfigRow(
@@ -443,7 +449,11 @@ class RelayRuntime(
         )
     }
 
-    suspend fun runOnce(fetch: Boolean = true): RelayRun = tracked(serialize = false) {
+    suspend fun runOnce(fetch: Boolean = true): RelayRun = sync(fetch, setup = false)
+
+    internal suspend fun registerDevice(): RelayRun = sync(fetch = false, setup = true)
+
+    private suspend fun sync(fetch: Boolean, setup: Boolean) = tracked(serialize = false) {
         val result = mutex.withLock pump@{
             if (!enabled()) return@pump RelayRun.IDLE
             val config = dao.config() ?: return@pump RelayRun.IDLE
@@ -451,11 +461,14 @@ class RelayRuntime(
             if (config.nextAttempt == Long.MAX_VALUE) return@pump RelayRun.PAUSED
             if (config.nextAttempt > now()) return@pump RelayRun.RETRY
             try {
+                if (setup && config.registered) return@pump RelayRun.SUCCESS
                 if (config.registered) maintainConnections?.invoke()
                 val keys = requireNotNull(vault.load())
                 val http = client(keys)
                 if (!config.registered) {
-                    val activation = config.activation?.let { vault.unprotect("activation", it) }
+                    val activation = config.activation?.let {
+                        vault.unprotect("activation", it)
+                    }
                     try {
                         val result = http.request(
                             "POST",
@@ -472,11 +485,20 @@ class RelayRuntime(
                                 .toString().toByteArray()
                         )
                         require(result.getString("handle") == keys.handle)
-                        dao.config(config.copy(activation = null, registered = true))
+                        dao.config(
+                            config.copy(
+                                activation = null,
+                                registered = true,
+                                attempts = 0,
+                                nextAttempt = 0,
+                                error = null
+                            )
+                        )
                     } finally {
                         activation?.fill(0)
                     }
                 }
+                if (setup) return@pump RelayRun.SUCCESS
                 prepareAutomatic?.invoke()
                 materialize()
                 send(http)
@@ -537,7 +559,7 @@ class RelayRuntime(
             } catch (
                 failure: RelayHttpFailure
             ) {
-                failure(failure.retryable, "HTTP_${failure.status}", failure.retryAfterMillis)
+                failure(failure.retryable, failure.reason, failure.retryAfterMillis)
             } catch (
                 _: IOException
             ) {
@@ -546,14 +568,18 @@ class RelayRuntime(
                 failure(false, "VALIDATION")
             }
         }
-        if (result !in setOf(RelayRun.SUCCESS, RelayRun.MORE)) return@tracked result
+        if (setup ||
+            result !in setOf(RelayRun.SUCCESS, RelayRun.MORE)
+        ) {
+            return@tracked result
+        }
         try {
             if (afterDelivery?.invoke() == true) RelayRun.MORE else result
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (failure: RelayHttpFailure) {
             mutex.withLock {
-                failure(failure.retryable, "HTTP_${failure.status}", failure.retryAfterMillis)
+                failure(failure.retryable, failure.reason, failure.retryAfterMillis)
             }
         } catch (_: IOException) {
             mutex.withLock { failure(true, "NETWORK") }

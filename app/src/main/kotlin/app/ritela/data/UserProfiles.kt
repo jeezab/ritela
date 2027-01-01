@@ -233,6 +233,10 @@ class ProfileSession(context: Context, val profileId: String) : ViewModelStoreOw
         kotlinx.coroutines.channels.Channel.CONFLATED
     )
     fun syncInteraction() = foregroundSync.interacted()
+    internal fun wakeAfterLink() {
+        // The invitation dialog leaves composition as soon as the chat opens.
+        syncWake.trySend(Unit)
+    }
     suspend fun syncNow(retry: Boolean = false) {
         foregroundSync.interacted()
         if (retry) relay.retry()

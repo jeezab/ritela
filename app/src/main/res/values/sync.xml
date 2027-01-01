@@ -21,4 +21,19 @@
     <string name="sync_confirm">Confirm</string>
     <string name="sync_too_large">Too large for internet sync. Manual exchange is still available.</string>
     <string name="sync_cancelled">Cancelled</string>
+    <string name="sync_connecting">Connecting this profile without an account…</string>
+    <string name="sync_pending">Internet access allowed. This profile is not connected yet.</string>
+    <string name="sync_network">No response from the server. Check your connection or try another network.</string>
+    <string name="sync_clock">Check automatic date and time on your phone, then try again.</string>
+    <string name="sync_capacity">The server has reached its profile limit. New connections are unavailable.</string>
+    <string name="sync_unavailable">The server is not accepting new profiles.</string>
+    <string name="sync_limit">Too many requests. Wait a minute before trying again.</string>
+    <string name="sync_denied">The server denied access. Check the date and time on your phone.</string>
+    <string name="sync_conflict">The server could not apply the change. Check the invitation and try again.</string>
+    <string name="sync_server">The server is temporarily unavailable. Try again later.</string>
+    <string name="link_creating">Creating an invitation…</string>
+    <string name="link_joining">Opening the invitation…</string>
+    <string name="link_confirming">Sending confirmation…</string>
+    <string name="link_cancelling">Closing the invitation…</string>
+    <string name="link_checking">Checking the invitation and retrieving the verification code…</string>
 </resources>

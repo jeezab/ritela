@@ -66,6 +66,30 @@ internal fun SyncSettings() {
     if (showing) SyncSettingsDialog(session.syncSettings, onClose = { showing = false })
 }
 
+internal fun relayMessage(reason: String?): Int = when (reason) {
+    "CLOCK_WINDOW" -> R.string.sync_clock
+
+    "REGISTRATION_CAPACITY" -> R.string.sync_capacity
+
+    "REGISTRATION_DISABLED" -> R.string.sync_unavailable
+
+    "HTTP_429" -> R.string.sync_limit
+
+    "NETWORK", "HTTP_408" -> R.string.sync_network
+
+    "HTTP_401", "HTTP_403" -> R.string.sync_denied
+
+    "HTTP_409" -> R.string.sync_conflict
+
+    else -> if (reason?.startsWith("HTTP_5") ==
+        true
+    ) {
+        R.string.sync_server
+    } else {
+        R.string.sync_connection_problem
+    }
+}
+
 internal sealed interface SyncSettingsLoad {
     val active: Boolean
         get() = this is Ready && value.registered && value.internetRequested
@@ -90,6 +114,7 @@ internal fun syncSettingsState(repository: SyncSettingsRepository): SyncSettings
 @Composable
 internal fun SyncSettingsDialog(repository: SyncSettingsRepository, onClose: () -> Unit) {
     val state = syncSettingsState(repository)
+    var connecting by remember(repository) { mutableStateOf(false) }
     var working by remember(repository) { mutableStateOf(false) }
     var error by remember(repository) { mutableStateOf(false) }
     var activation by remember(repository) { mutableStateOf(false) }
@@ -162,6 +187,7 @@ internal fun SyncSettingsDialog(repository: SyncSettingsRepository, onClose: () 
                         )
                     }
                 }
+                if (connecting) Text(stringResource(R.string.sync_connecting))
                 when (val loaded = state) {
                     SyncSettingsLoad.Loading -> Text(stringResource(R.string.loading))
 
@@ -174,14 +200,16 @@ internal fun SyncSettingsDialog(repository: SyncSettingsRepository, onClose: () 
                                     stringResource(
                                         if (!repository.available) {
                                             R.string.sync_permission_saved
+                                        } else if (!loaded.value.registered) {
+                                            R.string.sync_pending
                                         } else {
                                             R.string.sync_link_help
                                         }
                                     )
                                 )
-                                if (loaded.value.relayProblem) {
+                                if (!connecting && loaded.value.relayProblem) {
                                     Text(
-                                        stringResource(R.string.sync_connection_problem)
+                                        stringResource(relayMessage(loaded.value.relayError))
                                     )
                                 }
                                 OutlinedButton(
@@ -224,7 +252,14 @@ internal fun SyncSettingsDialog(repository: SyncSettingsRepository, onClose: () 
                                     .testTag("sync-activate-confirm"),
                                 onClick = {
                                     activation = false
-                                    perform { repository.activate() }
+                                    perform {
+                                        connecting = true
+                                        try {
+                                            repository.activate()
+                                        } finally {
+                                            connecting = false
+                                        }
+                                    }
                                 }
                             ) { Text(stringResource(R.string.sync_consent_confirm)) }
                             TextButton(

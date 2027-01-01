@@ -477,6 +477,55 @@ class RelayRuntimeTest {
         }
     }
 
+    @Test fun consentRegistersWithoutPollingAndReportsFailureBeforeInvitation() = runBlocking {
+        val server = Server()
+        Phone(server).use { phone ->
+            val settings = app.ritela.data.sync.SyncSettingsRepository(phone.db, { phone.runtime })
+            server.status = 429
+            assertFalse(settings.activate())
+            assertEquals("HTTP_429", settings.read().relayError)
+            assertFalse(settings.read().registered)
+            assertFalse(settings.activate())
+            assertEquals(1, server.calls)
+            time += 121000
+            server.status = 0
+            assertTrue(settings.activate())
+            assertEquals(2, server.calls)
+            assertTrue(settings.read().registered)
+            assertEquals(null, settings.read().relayError)
+            assertTrue(settings.activate())
+            assertEquals(2, server.calls)
+        }
+    }
+
+    @Test fun invitationCanReachRelayWhileMailboxIsBusy() = runBlocking {
+        val server = Server()
+        Phone(server).use { phone ->
+            phone.activate()
+            val entered = CompletableDeferred<Unit>()
+            val release = CompletableDeferred<Unit>()
+            phone.runtime.maintainConnections = {
+                entered.complete(Unit)
+                release.await()
+            }
+            val pump = async { phone.runtime.runOnce() }
+            try {
+                withTimeout(5000) {
+                    entered.await()
+                    server.status = 429
+                    val failure = runCatching {
+                        phone.runtime.linkRequest("a".repeat(64))
+                    }.exceptionOrNull()
+                    assertEquals(429, (failure as app.ritela.data.sync.RelayHttpFailure).status)
+                }
+            } finally {
+                server.status = 0
+                release.complete(Unit)
+            }
+            assertEquals(RelayRun.SUCCESS, pump.await())
+        }
+    }
+
     @Test fun sealedLinkNeedsTwoConfirmationsAndCreatesWorkingChat() = runBlocking {
         val server = Server()
         Phone(server).use { a ->

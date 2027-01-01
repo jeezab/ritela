@@ -125,12 +125,13 @@ internal class LinkSession(
                 peer.identity in it.identities &&
                     !it.group
             }
+            relay.retry()
             preferences.finishLink(contact.id, recipient)
+            session.wakeAfterLink()
             active = null
             current.value = null
             show.value = false
             openChat.value = ChatTarget(contact.id, peer.identity, peer.device.id)
-            session.syncNow(retry = true)
         } else {
             current.value = Status(owner, null, peer, code, approved)
         }

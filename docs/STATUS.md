@@ -1,5 +1,13 @@
 # Точка продолжения
 
+## 2027-01-01 · Подключение профилей без аккаунта
+
+После согласия SyncSettingsRepository ждёт только регистрацию устройства. При отказе приглашение не создаётся. Повторный запуск учитывает паузу после HTTP 429. Запросы ссылок по-прежнему сериализует LinkSession, но они больше не ждут освобождения очереди доставки. После подключения первый обмен запускается через канал активного профиля независимо от закрытия диалога. Добавлены этапы подключения и причины ошибок EN/RU без сохранения ответов сервера. Обновлена RITELA_SYNC_USING.
+
+Проверены публичные /invite и /.well-known/assetlinks.json (HTTP 200), агрегат D1 только на чтение (лимит регистраций не исчерпан). На сервер ничего не выкладывали. Локально прошли 4 теста Worker (registration, both devices, generic page), formatKotlin, checkKotlin, assembleDebug, 45 тестов (RelayRuntimeTest, HttpRelayTransportTest, SyncSettingsTest), verify-apk.ps1 для app/build/outputs/apk/debug/app-debug.apk. Первый запуск lint упал внутри ConfigurationScreenWidthHeightDetector при анализе HomeScreenTest.kt. Повторный lintDebug с двумя рабочими процессами и 5 ГБ heap прошёл без ошибок и предупреждений. После замены состояния таймера на mutableLongStateOf повторены formatKotlin, checkKotlin, assembleDebug, lintDebug и verify-apk.ps1. Прошли check-workspace и git diff --check.
+
+Устройства, эмулятор и снимки не проверялись. Точная причина сбоя пользователя не установлена. Далее проверить на двух телефонах подключение по ссылке, сверку кода и доставку первого сообщения через рабочий сервер. Отдельно проверить переключение между двумя профилями одного телефона. Выпуск 0.5.1 не изменён.
+
 ## 2026-12-30 · Опубликована 0.5.1 (5001)
 
 [Выпуск 0.5.1](https://github.com/jeezab/ritela/releases/tag/v0.5.1) с исправлением прокрутки 8b0ade9 подтверждён как latest. Тег и master отправлены атомарно на 89cc127. Прошли проверка версии по списку GitHub Releases, 8 тестов release.py, check-workspace, check-health-content, Android, Relay и [Release APK](https://github.com/jeezab/ritela/actions/runs/52724932678). Публичный APK скачан и проверен apksigner и aapt2. Пакет app.ritela и сертификат совпадают с 0.5.0. SHA-256 `90f5292ec8ebb7192364dcad9e2c23a5e0aa87ad300d9c36bda0c5fc4b73ae20` совпадает с GitHub и .sha256. Далее проверить на телефонах обновление поверх 0.5.0 и медленную прокрутку в обе стороны в личном и партнёрском календарях.

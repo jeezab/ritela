@@ -9,10 +9,12 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -23,9 +25,12 @@ import androidx.lifecycle.repeatOnLifecycle
 import app.ritela.R
 import app.ritela.RitelaApplication
 import app.ritela.data.ProfileSession
+import app.ritela.data.sync.RelayHttpFailure
+import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -38,17 +43,25 @@ internal fun LinkDialog(session: ProfileSession, visible: Boolean, chat: () -> U
     val incoming by request.link.collectAsStateWithLifecycle()
     val shown by flow.show.collectAsStateWithLifecycle()
     val status by flow.current.collectAsStateWithLifecycle()
-    var error by remember(session) { mutableStateOf(false) }
+    var error by remember(session) { mutableStateOf<Int?>(null) }
+    var progress by remember(session) { mutableStateOf<Int?>(null) }
+    var retryDelay by remember(session) { mutableLongStateOf(0L) }
     var busy by remember(session) { mutableStateOf(false) }
     var restored by remember(session) { mutableStateOf(false) }
     suspend fun attempt(block: suspend () -> Unit) {
         try {
             withContext(Dispatchers.IO) { block() }
-            error = false
+            error = null
+            retryDelay = 0L
         } catch (e: CancellationException) {
             throw e
+        } catch (failure: RelayHttpFailure) {
+            retryDelay = failure.retryAfterMillis
+            error = relayMessage(failure.reason)
+        } catch (_: IOException) {
+            error = R.string.sync_network
         } catch (_: Exception) {
-            error = true
+            error = R.string.link_error
         }
     }
     LaunchedEffect(session) {
@@ -71,18 +84,23 @@ internal fun LinkDialog(session: ProfileSession, visible: Boolean, chat: () -> U
         if (current == null || current.closed || !sync.active || other) return@LaunchedEffect
         owner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             while (flow.current.value != null) {
-                if (!busy) attempt { flow.refresh() }
-                delay(if (error) 12000L else 5000L)
+                snapshotFlow { busy }.first { !it }
+                if (flow.current.value == null) break
+                attempt { flow.refresh() }
+                delay(if (error != null) maxOf(12000L, retryDelay) else 5000L)
             }
         }
     }
-    fun runAction(block: suspend () -> Unit) {
+    fun runAction(stage: Int, block: suspend () -> Unit) {
         if (busy) return
         busy = true
+        progress = stage
+        error = null
         scope.launch {
             try {
                 attempt(block)
             } finally {
+                progress = null
                 busy = false
             }
         }
@@ -91,7 +109,7 @@ internal fun LinkDialog(session: ProfileSession, visible: Boolean, chat: () -> U
         if (!busy) {
             request.link.value = null
             flow.show.value = false
-            error = false
+            error = null
         }
     }
     PartnerModal(
@@ -107,11 +125,22 @@ internal fun LinkDialog(session: ProfileSession, visible: Boolean, chat: () -> U
         ::close
     ) {
         Text(stringResource(R.string.link_profile, name))
-        if (error ||
-            sync == SyncSettingsLoad.Failed
-        ) {
-            Text(stringResource(R.string.link_error), color = MaterialTheme.colorScheme.error)
+        val registration = (sync as? SyncSettingsLoad.Ready)?.value
+        val message = when {
+            sync == SyncSettingsLoad.Failed -> R.string.storage_error
+
+            busy -> null
+
+            error != null -> error
+
+            !sync.active && registration?.relayProblem == true -> relayMessage(
+                registration.relayError
+            )
+
+            else -> null
         }
+        message?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
+        progress?.let { Text(stringResource(it)) }
         when {
             other -> {
                 Text(stringResource(R.string.link_other))
@@ -128,9 +157,19 @@ internal fun LinkDialog(session: ProfileSession, visible: Boolean, chat: () -> U
                 )
                 val invite = incoming
                 Button({
-                    runAction {
-                        if (!sync.active) session.syncSettings.activate()
-                        if (current == null) flow.start(invite)
+                    val stage = if (invite ==
+                        null
+                    ) {
+                        R.string.link_creating
+                    } else {
+                        R.string.link_joining
+                    }
+                    runAction(if (sync.active) stage else R.string.sync_connecting) {
+                        if (!sync.active && !session.syncSettings.activate()) return@runAction
+                        if (current == null) {
+                            withContext(Dispatchers.Main.immediate) { progress = stage }
+                            flow.start(invite)
+                        }
                         request.link.compareAndSet(invite, null)
                     }
                 }, Modifier.fillMaxWidth(), enabled = !busy && sync is SyncSettingsLoad.Ready) {
@@ -155,8 +194,7 @@ internal fun LinkDialog(session: ProfileSession, visible: Boolean, chat: () -> U
                     runCatching {
                         context.startActivity(Intent.createChooser(send, null))
                     }.onFailure {
-                        error =
-                            true
+                        error = R.string.link_error
                     }
                 }, Modifier.fillMaxWidth(), enabled = !busy) {
                     Text(stringResource(R.string.link_share))
@@ -173,20 +211,22 @@ internal fun LinkDialog(session: ProfileSession, visible: Boolean, chat: () -> U
                 )
                 if (!current.confirmed) {
                     Button({
-                        runAction { flow.confirm(current) }
+                        runAction(R.string.link_confirming) { flow.confirm(current) }
                     }, Modifier.fillMaxWidth(), enabled = !busy) {
                         Text(stringResource(R.string.link_confirm))
                     }
                 }
             }
 
-            else -> Text(stringResource(R.string.loading))
+            else -> if (message == null && !busy) {
+                Text(stringResource(R.string.link_checking))
+            }
         }
         if (!other &&
             current != null
         ) {
             TextButton({
-                runAction {
+                runAction(R.string.link_cancelling) {
                     flow.cancel()
                     request.link.value = null
                 }
